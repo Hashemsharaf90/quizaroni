@@ -10,7 +10,7 @@ import {
     Alert,
 } from '@mui/material';
 import { CloudUpload as UploadIcon } from '@mui/icons-material';
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { StyledDialogActions } from 'styles/AppStyles';
 import StandardDialogTitle from 'components/StandardDialogTitle/StandardDialogTitle';
 import { User, AvatarMetadata } from 'shared/types';
@@ -38,6 +38,9 @@ const ProfilePictureDialog = ({ open, onClose, userData }: Props) => {
     const [selectedAvatar, setSelectedAvatar] = useState<AvatarMetadata | null>(
         null
     );
+    const [selectedPresetId, setSelectedPresetId] = useState<string | null>(
+        null
+    );
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,10 +48,17 @@ const ProfilePictureDialog = ({ open, onClose, userData }: Props) => {
     const updateMetadataMutation = useUpdateUserMetadata();
     const uploadPictureMutation = useUploadProfilePicture();
 
-    const presets = getAvatarPresets(userData.userUUID);
+    const presetAvatars = useMemo(
+        () =>
+            getAvatarPresets(userData.userUUID).map((preset) => ({
+                preset,
+                url: generateDiceBearUrl(preset.style, preset.seed),
+            })),
+        [userData.userUUID]
+    );
 
-    const handlePresetSelect = (preset: AvatarPreset) => {
-        const avatarUrl = generateDiceBearUrl(preset.style, preset.seed);
+    const handlePresetSelect = (preset: AvatarPreset, avatarUrl: string) => {
+        setSelectedPresetId(preset.id);
         setSelectedAvatar({
             type: 'dicebear',
             value: avatarUrl,
@@ -95,6 +105,7 @@ const ProfilePictureDialog = ({ open, onClose, userData }: Props) => {
                 type: 'upload',
                 value: result.url,
             });
+            setSelectedPresetId(null);
 
             toast.success(t('profilePictureDialog.uploadSuccess'));
         } catch (err: any) {
@@ -168,14 +179,8 @@ const ProfilePictureDialog = ({ open, onClose, userData }: Props) => {
                     }}
                 >
                     <Grid container spacing={2}>
-                        {presets.map((preset) => {
-                            const avatarUrl = generateDiceBearUrl(
-                                preset.style,
-                                preset.seed
-                            );
-                            const isSelected =
-                                selectedAvatar?.type === 'dicebear' &&
-                                selectedAvatar?.value === avatarUrl;
+                        {presetAvatars.map(({ preset, url }) => {
+                            const isSelected = selectedPresetId === preset.id;
 
                             return (
                                 <Grid
@@ -187,7 +192,7 @@ const ProfilePictureDialog = ({ open, onClose, userData }: Props) => {
                                 >
                                     <Box
                                         onClick={() =>
-                                            handlePresetSelect(preset)
+                                            handlePresetSelect(preset, url)
                                         }
                                         sx={{
                                             cursor: 'pointer',
@@ -206,7 +211,7 @@ const ProfilePictureDialog = ({ open, onClose, userData }: Props) => {
                                         }}
                                     >
                                         <img
-                                            src={avatarUrl}
+                                            src={url}
                                             alt={preset.label}
                                             style={{
                                                 width: '100%',
