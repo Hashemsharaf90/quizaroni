@@ -27,6 +27,12 @@ export const generateEmptyCard = (): Card => {
 export const generateEmptyCards = (count: number): Card[] =>
     Array.from({ length: Math.max(0, Math.floor(count)) }, generateEmptyCard);
 
+/**
+ * True when both id lists hold the same ids in the same order.
+ */
+export const sameIds = (a: readonly string[], b: readonly string[]): boolean =>
+    a.length === b.length && a.every((id, i) => id === b[i]);
+
 type DeleteCardParams = ActionsStackBaseProps & CardUtilityWithIndex;
 /**
  * Handles the deletion of a card from the created set.

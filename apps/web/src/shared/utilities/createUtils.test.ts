@@ -4,6 +4,7 @@ import {
     addFileToCard,
     generateEmptyCard,
     generateEmptyCards,
+    sameIds,
 } from './createUtils';
 
 const card = (cardUUID: string): Card =>
@@ -27,6 +28,16 @@ describe('addFileToCard', () => {
         expect(twice[0]?.files.map((f) => f.key)).toEqual(['k1', 'k2']);
         expect(twice[1]).toBe(cards[1]);
         expect(cards).toEqual(before);
+    });
+});
+
+describe('sameIds', () => {
+    it('is true only for the same ids in the same order', () => {
+        expect(sameIds([], [])).toBe(true);
+        expect(sameIds(['a', 'b'], ['a', 'b'])).toBe(true);
+        expect(sameIds(['a', 'b'], ['b', 'a'])).toBe(false);
+        expect(sameIds(['a'], ['a', 'b'])).toBe(false);
+        expect(sameIds(['a', 'b'], ['a', 'c'])).toBe(false);
     });
 });
 
