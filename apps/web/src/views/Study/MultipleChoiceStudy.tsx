@@ -64,7 +64,7 @@ const MultipleChoiceStudy = ({ studysetId }: Props) => {
 
     const { light: hapticLight, sessionComplete: hapticSessionComplete } =
         useHaptics();
-    const { schedule: scheduleAdvance } = useTimeout();
+    const { schedule: scheduleAdvance, clear: cancelAdvance } = useTimeout();
 
     const [selectedOption, setSelectedOption] = useState<number | null>(null);
     const [showFeedback, setShowFeedback] = useState(false);
@@ -275,6 +275,7 @@ const MultipleChoiceStudy = ({ studysetId }: Props) => {
 
     const handleAudioToggle = () => {
         if (!activeSession) return;
+        cancelAdvance();
         const newSettings = {
             ...activeSession.settings,
             audioEnabled: !activeSession.settings.audioEnabled,
@@ -288,6 +289,7 @@ const MultipleChoiceStudy = ({ studysetId }: Props) => {
     };
 
     const handleSettingsSave = (newSettings) => {
+        cancelAdvance();
         startSession({
             studysetUUID: studysetId,
             mode: STUDY_MODES.MULTIPLE_CHOICE,
@@ -297,6 +299,7 @@ const MultipleChoiceStudy = ({ studysetId }: Props) => {
     };
 
     const handleStudyAgain = () => {
+        cancelAdvance();
         setShowResults(false);
         setSessionResult(null);
         startSession({

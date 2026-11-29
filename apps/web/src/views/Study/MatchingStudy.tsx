@@ -60,7 +60,7 @@ const MatchingStudy = ({ studysetId }: Props) => {
 
     const { light: hapticLight, sessionComplete: hapticSessionComplete } =
         useHaptics();
-    const { schedule: scheduleAdvance } = useTimeout();
+    const { schedule: scheduleAdvance, clear: cancelAdvance } = useTimeout();
 
     const [termCards, setTermCards] = useState<MatchCard[]>([]);
     const [definitionCards, setDefinitionCards] = useState<MatchCard[]>([]);
@@ -270,6 +270,7 @@ const MatchingStudy = ({ studysetId }: Props) => {
 
     const handleAudioToggle = () => {
         if (!activeSession) return;
+        cancelAdvance();
         const newSettings = {
             ...activeSession.settings,
             audioEnabled: !activeSession.settings.audioEnabled,
@@ -283,6 +284,7 @@ const MatchingStudy = ({ studysetId }: Props) => {
     };
 
     const handleSettingsSave = (newSettings) => {
+        cancelAdvance();
         startSession({
             studysetUUID: studysetId,
             mode: STUDY_MODES.MATCHING,
@@ -292,6 +294,7 @@ const MatchingStudy = ({ studysetId }: Props) => {
     };
 
     const handleStudyAgain = () => {
+        cancelAdvance();
         setShowResults(false);
         setSessionResult(null);
         setMatchedPairs(new Set());

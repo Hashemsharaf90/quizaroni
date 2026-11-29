@@ -229,6 +229,7 @@ const TypeWriteStudy = ({ studysetId }: Props) => {
 
     const handleAudioToggle = () => {
         if (!activeSession) return;
+        cancelAdvance();
         const newSettings = {
             ...activeSession.settings,
             audioEnabled: !activeSession.settings.audioEnabled,
@@ -242,6 +243,7 @@ const TypeWriteStudy = ({ studysetId }: Props) => {
     };
 
     const handleSettingsSave = (newSettings) => {
+        cancelAdvance();
         startSession({
             studysetUUID: studysetId,
             mode: STUDY_MODES.TYPE_WRITE,
@@ -251,6 +253,7 @@ const TypeWriteStudy = ({ studysetId }: Props) => {
     };
 
     const handleStudyAgain = () => {
+        cancelAdvance();
         setShowResults(false);
         setSessionResult(null);
         startSession({

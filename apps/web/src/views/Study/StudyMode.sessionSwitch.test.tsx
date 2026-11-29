@@ -418,4 +418,110 @@ describe('StudyMode pending timers (#243)', () => {
         });
         expectUntouched(fresh, sessionsAfterEnd);
     });
+
+    it('multiple-choice: toggling audio after answering a middle card keeps the restarted session on card 0', () => {
+        startOn('multiple-choice', 0);
+        render(ui());
+        fireEvent.click(screen.getByText('Alpha one def'));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'actions.submitAnswer' })
+        );
+
+        const sessionsBefore = totalSessions();
+        fireEvent.click(screen.getByRole('button', { name: 'header.audioOff' }));
+        const restarted = useStudySessionStore.getState().activeSession;
+
+        act(() => {
+            vi.advanceTimersByTime(2000);
+        });
+        expectUntouched(restarted, sessionsBefore);
+        expect(
+            useStudySessionStore.getState().activeSession?.currentCardIndex
+        ).toBe(0);
+    });
+
+    it('multiple-choice: toggling audio after answering the last card cancels the game-complete timer', () => {
+        startOn('multiple-choice', 2);
+        render(ui());
+        fireEvent.click(screen.getByText('Alpha three def'));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'actions.submitAnswer' })
+        );
+
+        const sessionsBefore = totalSessions();
+        fireEvent.click(screen.getByRole('button', { name: 'header.audioOff' }));
+        const restarted = useStudySessionStore.getState().activeSession;
+
+        act(() => {
+            vi.advanceTimersByTime(2000);
+        });
+        expectUntouched(restarted, sessionsBefore);
+        expect(
+            useStudySessionStore.getState().activeSession?.currentCardIndex
+        ).toBe(0);
+    });
+
+    it('type-write: toggling audio after answering the last card cancels the pending timer', () => {
+        startOn('type-write', 2);
+        render(ui());
+        fireEvent.change(screen.getByRole('textbox'), {
+            target: { value: 'Alpha three def' },
+        });
+        fireEvent.click(
+            screen.getByRole('button', { name: 'actions.submitAnswer' })
+        );
+
+        const sessionsBefore = totalSessions();
+        fireEvent.click(screen.getByRole('button', { name: 'header.audioOff' }));
+        const restarted = useStudySessionStore.getState().activeSession;
+
+        act(() => {
+            vi.advanceTimersByTime(2500);
+        });
+        expectUntouched(restarted, sessionsBefore);
+        expect(
+            useStudySessionStore.getState().activeSession?.currentCardIndex
+        ).toBe(0);
+    });
+
+    it('flashcards: toggling audio after grading the last card cancels the pending timer', async () => {
+        await gradeLastFlashcard();
+
+        const sessionsBefore = totalSessions();
+        const [audioButton] = screen.getAllByRole('button', {
+            name: 'header.audioOff',
+        });
+        expect(audioButton).toBeDefined();
+        fireEvent.click(audioButton!);
+        const restarted = useStudySessionStore.getState().activeSession;
+
+        act(() => {
+            vi.advanceTimersByTime(500);
+        });
+        expectUntouched(restarted, sessionsBefore);
+        expect(
+            useStudySessionStore.getState().activeSession?.currentCardIndex
+        ).toBe(0);
+    });
+
+    it('matching: toggling audio after finishing the game cancels the pending timer', () => {
+        startOn('matching', 0);
+        render(ui());
+        for (const term of ['Alpha one', 'Alpha two', 'Alpha three']) {
+            fireEvent.click(screen.getByText(term));
+            fireEvent.click(screen.getByText(`${term} def`));
+        }
+
+        const sessionsBefore = totalSessions();
+        fireEvent.click(screen.getByRole('button', { name: 'header.audioOff' }));
+        const restarted = useStudySessionStore.getState().activeSession;
+
+        act(() => {
+            vi.advanceTimersByTime(1000);
+        });
+        expectUntouched(restarted, sessionsBefore);
+        expect(
+            useStudySessionStore.getState().activeSession?.currentCardIndex
+        ).toBe(0);
+    });
 });

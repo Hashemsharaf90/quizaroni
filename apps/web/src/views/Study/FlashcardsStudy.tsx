@@ -478,6 +478,7 @@ const FlashcardsStudy = ({ studysetId, reviewMode = false }: Props) => {
 
     const handleAudioToggle = () => {
         if (!activeSession) return;
+        cancelAdvance();
         const newSettings = {
             ...activeSession.settings,
             audioEnabled: !activeSession.settings.audioEnabled,
@@ -491,6 +492,7 @@ const FlashcardsStudy = ({ studysetId, reviewMode = false }: Props) => {
     };
 
     const handleSettingsSave = (newSettings) => {
+        cancelAdvance();
         startSession({
             studysetUUID: studysetId,
             mode: sessionMode,
@@ -500,6 +502,7 @@ const FlashcardsStudy = ({ studysetId, reviewMode = false }: Props) => {
     };
 
     const handleStudyAgain = () => {
+        cancelAdvance();
         setShowResults(false);
         setSessionResult(null);
         startSession({
