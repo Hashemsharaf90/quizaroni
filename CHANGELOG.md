@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.1](https://github.com/yusufaf/quizaroni/compare/v0.7.0...v0.7.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **web:** give each blank card added in bulk its own cardUUID ([#463](https://github.com/yusufaf/quizaroni/issues/463)) ([7fd1d0f](https://github.com/yusufaf/quizaroni/commit/7fd1d0f142bc6b5e3fc32f9bf893a0bfae1a596e)), closes [#382](https://github.com/yusufaf/quizaroni/issues/382)
+* **web:** memoize preset avatar URLs in ProfilePictureDialog ([#422](https://github.com/yusufaf/quizaroni/issues/422)) ([#466](https://github.com/yusufaf/quizaroni/issues/466)) ([54cee34](https://github.com/yusufaf/quizaroni/commit/54cee3414c5473d90d1efa7d436b22fc2e2ca9ec))
+
+
+### Performance Improvements
+
+* **web:** re-render only the edited card when typing in the set editor ([#464](https://github.com/yusufaf/quizaroni/issues/464)) ([a8e7148](https://github.com/yusufaf/quizaroni/commit/a8e71484d62c25786cd578b1632175b6a142b616)), closes [#415](https://github.com/yusufaf/quizaroni/issues/415)
+
 ## [0.7.0](https://github.com/yusufaf/quizaroni/compare/v0.6.4...v0.7.0) (2026-11-29)
 
 
