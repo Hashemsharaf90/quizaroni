@@ -476,9 +476,18 @@ const FlashcardsStudy = ({ studysetId, reviewMode = false }: Props) => {
         '4': 'easy',
     };
 
+    const resetCardFace = () => {
+        setFlipped(false);
+        setShowRating(false);
+        setHasRated(false);
+        dragX.set(0);
+        dragY.set(0);
+    };
+
     const handleAudioToggle = () => {
         if (!activeSession) return;
         cancelAdvance();
+        resetCardFace();
         const newSettings = {
             ...activeSession.settings,
             audioEnabled: !activeSession.settings.audioEnabled,
@@ -493,6 +502,7 @@ const FlashcardsStudy = ({ studysetId, reviewMode = false }: Props) => {
 
     const handleSettingsSave = (newSettings) => {
         cancelAdvance();
+        resetCardFace();
         startSession({
             studysetUUID: studysetId,
             mode: sessionMode,
@@ -518,11 +528,7 @@ const FlashcardsStudy = ({ studysetId, reviewMode = false }: Props) => {
                 hideImages: false,
             },
         });
-        setFlipped(false);
-        setShowRating(false);
-        setHasRated(false);
-        dragX.set(0);
-        dragY.set(0);
+        resetCardFace();
     };
 
     return (

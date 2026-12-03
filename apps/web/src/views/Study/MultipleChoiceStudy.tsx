@@ -98,15 +98,19 @@ const MultipleChoiceStudy = ({ studysetId }: Props) => {
 
     const currentCard = activeSession?.cards[activeSession.currentCardIndex];
 
+    const resetAnswerState = () => {
+        setSelectedOption(null);
+        setShowFeedback(false);
+        setTimeRemaining(100);
+        setAnswerStartTime(Date.now());
+    };
+
     // Generate quiz options when card changes
     useEffect(() => {
         if (currentCard && activeSession) {
             const options = generateOptions(currentCard, activeSession.cards);
             setQuizOptions(options);
-            setSelectedOption(null);
-            setShowFeedback(false);
-            setTimeRemaining(100);
-            setAnswerStartTime(Date.now());
+            resetAnswerState();
         }
     }, [currentCard, activeSession?.currentCardIndex]);
 
@@ -276,6 +280,7 @@ const MultipleChoiceStudy = ({ studysetId }: Props) => {
     const handleAudioToggle = () => {
         if (!activeSession) return;
         cancelAdvance();
+        resetAnswerState();
         const newSettings = {
             ...activeSession.settings,
             audioEnabled: !activeSession.settings.audioEnabled,
@@ -290,6 +295,7 @@ const MultipleChoiceStudy = ({ studysetId }: Props) => {
 
     const handleSettingsSave = (newSettings) => {
         cancelAdvance();
+        resetAnswerState();
         startSession({
             studysetUUID: studysetId,
             mode: STUDY_MODES.MULTIPLE_CHOICE,
@@ -300,6 +306,7 @@ const MultipleChoiceStudy = ({ studysetId }: Props) => {
 
     const handleStudyAgain = () => {
         cancelAdvance();
+        resetAnswerState();
         setShowResults(false);
         setSessionResult(null);
         startSession({

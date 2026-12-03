@@ -419,7 +419,7 @@ describe('StudyMode pending timers (#243)', () => {
         expectUntouched(fresh, sessionsAfterEnd);
     });
 
-    it('multiple-choice: toggling audio after answering a middle card keeps the restarted session on card 0', () => {
+    it('multiple-choice: toggling audio after answering card 0 clears the answer feedback', () => {
         startOn('multiple-choice', 0);
         render(ui());
         fireEvent.click(screen.getByText('Alpha one def'));
@@ -428,7 +428,9 @@ describe('StudyMode pending timers (#243)', () => {
         );
 
         const sessionsBefore = totalSessions();
-        fireEvent.click(screen.getByRole('button', { name: 'header.audioOff' }));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'header.audioOff' })
+        );
         const restarted = useStudySessionStore.getState().activeSession;
 
         act(() => {
@@ -438,6 +440,11 @@ describe('StudyMode pending timers (#243)', () => {
         expect(
             useStudySessionStore.getState().activeSession?.currentCardIndex
         ).toBe(0);
+        // Same card object before and after the restart, so only the
+        // handler's reset can bring the submit button back.
+        expect(
+            screen.queryByRole('button', { name: 'actions.submitAnswer' })
+        ).not.toBeNull();
     });
 
     it('multiple-choice: toggling audio after answering the last card cancels the game-complete timer', () => {
@@ -449,7 +456,9 @@ describe('StudyMode pending timers (#243)', () => {
         );
 
         const sessionsBefore = totalSessions();
-        fireEvent.click(screen.getByRole('button', { name: 'header.audioOff' }));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'header.audioOff' })
+        );
         const restarted = useStudySessionStore.getState().activeSession;
 
         act(() => {
@@ -472,7 +481,9 @@ describe('StudyMode pending timers (#243)', () => {
         );
 
         const sessionsBefore = totalSessions();
-        fireEvent.click(screen.getByRole('button', { name: 'header.audioOff' }));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'header.audioOff' })
+        );
         const restarted = useStudySessionStore.getState().activeSession;
 
         act(() => {
@@ -482,6 +493,9 @@ describe('StudyMode pending timers (#243)', () => {
         expect(
             useStudySessionStore.getState().activeSession?.currentCardIndex
         ).toBe(0);
+        expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe(
+            ''
+        );
     });
 
     it('flashcards: toggling audio after grading the last card cancels the pending timer', async () => {
@@ -502,18 +516,32 @@ describe('StudyMode pending timers (#243)', () => {
         expect(
             useStudySessionStore.getState().activeSession?.currentCardIndex
         ).toBe(0);
+
+        await act(async () => {});
+        // Card 0 of the restarted session can still be flipped and graded.
+        fireEvent.click(screen.getByText('Alpha one'));
+        await act(async () => {});
+        fireEvent.click(screen.getByRole('button', { name: /ratings.good/ }));
+        expect(
+            useStudySessionStore.getState().activeSession?.answers
+        ).toHaveLength(1);
     });
 
-    it('matching: toggling audio after finishing the game cancels the pending timer', () => {
+    it('matching: toggling audio after finishing the game resets the board', () => {
+        const matchAll = () => {
+            for (const term of ['Alpha one', 'Alpha two', 'Alpha three']) {
+                fireEvent.click(screen.getByText(term));
+                fireEvent.click(screen.getByText(`${term} def`));
+            }
+        };
         startOn('matching', 0);
         render(ui());
-        for (const term of ['Alpha one', 'Alpha two', 'Alpha three']) {
-            fireEvent.click(screen.getByText(term));
-            fireEvent.click(screen.getByText(`${term} def`));
-        }
+        matchAll();
 
         const sessionsBefore = totalSessions();
-        fireEvent.click(screen.getByRole('button', { name: 'header.audioOff' }));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'header.audioOff' })
+        );
         const restarted = useStudySessionStore.getState().activeSession;
 
         act(() => {
@@ -523,5 +551,12 @@ describe('StudyMode pending timers (#243)', () => {
         expect(
             useStudySessionStore.getState().activeSession?.currentCardIndex
         ).toBe(0);
+
+        // The board is playable again: finishing it ends the restarted session.
+        matchAll();
+        act(() => {
+            vi.advanceTimersByTime(1000);
+        });
+        expect(totalSessions()).toBe(sessionsBefore + 1);
     });
 });

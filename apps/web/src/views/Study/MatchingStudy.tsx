@@ -268,9 +268,21 @@ const MatchingStudy = ({ studysetId }: Props) => {
         },
     ]);
 
+    // Restarting in place keeps cards.length unchanged, so the
+    // initialize-cards effect won't re-run; reset the board by hand.
+    const resetBoard = () => {
+        cancelAdvance();
+        setMatchedPairs(new Set());
+        setSelectedCards([]);
+        setTimeElapsed(0);
+        setIncorrectAttempts(0);
+        setHighlightIndex(0);
+        initializeCards(studyset.cards);
+    };
+
     const handleAudioToggle = () => {
         if (!activeSession) return;
-        cancelAdvance();
+        resetBoard();
         const newSettings = {
             ...activeSession.settings,
             audioEnabled: !activeSession.settings.audioEnabled,
@@ -284,7 +296,7 @@ const MatchingStudy = ({ studysetId }: Props) => {
     };
 
     const handleSettingsSave = (newSettings) => {
-        cancelAdvance();
+        resetBoard();
         startSession({
             studysetUUID: studysetId,
             mode: STUDY_MODES.MATCHING,
@@ -294,13 +306,9 @@ const MatchingStudy = ({ studysetId }: Props) => {
     };
 
     const handleStudyAgain = () => {
-        cancelAdvance();
+        resetBoard();
         setShowResults(false);
         setSessionResult(null);
-        setMatchedPairs(new Set());
-        setSelectedCards([]);
-        setTimeElapsed(0);
-        setIncorrectAttempts(0);
         startSession({
             studysetUUID: studysetId,
             mode: STUDY_MODES.MATCHING,

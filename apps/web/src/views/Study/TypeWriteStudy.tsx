@@ -94,14 +94,18 @@ const TypeWriteStudy = ({ studysetId }: Props) => {
 
     const currentCard = activeSession?.cards[activeSession.currentCardIndex];
 
+    const resetAnswerState = () => {
+        setUserAnswer('');
+        setHintsUsed(0);
+        setShowHints(false);
+        setShowFeedback(false);
+        setAnswerStartTime(Date.now());
+    };
+
     // Reset state when card changes
     useEffect(() => {
         if (currentCard) {
-            setUserAnswer('');
-            setHintsUsed(0);
-            setShowHints(false);
-            setShowFeedback(false);
-            setAnswerStartTime(Date.now());
+            resetAnswerState();
         }
     }, [currentCard]);
 
@@ -230,6 +234,7 @@ const TypeWriteStudy = ({ studysetId }: Props) => {
     const handleAudioToggle = () => {
         if (!activeSession) return;
         cancelAdvance();
+        resetAnswerState();
         const newSettings = {
             ...activeSession.settings,
             audioEnabled: !activeSession.settings.audioEnabled,
@@ -244,6 +249,7 @@ const TypeWriteStudy = ({ studysetId }: Props) => {
 
     const handleSettingsSave = (newSettings) => {
         cancelAdvance();
+        resetAnswerState();
         startSession({
             studysetUUID: studysetId,
             mode: STUDY_MODES.TYPE_WRITE,
@@ -254,6 +260,7 @@ const TypeWriteStudy = ({ studysetId }: Props) => {
 
     const handleStudyAgain = () => {
         cancelAdvance();
+        resetAnswerState();
         setShowResults(false);
         setSessionResult(null);
         startSession({
