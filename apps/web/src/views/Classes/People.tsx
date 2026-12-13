@@ -29,6 +29,7 @@ import {
     useSetMemberRole,
     useTransferClass,
 } from 'state/api/classesAPI';
+import AddStudentsDialog from './AddStudentsDialog';
 
 type Action = 'remove' | 'demote' | 'promote' | 'transfer';
 
@@ -51,13 +52,20 @@ const MENU_LABEL = {
     remove: 'classes.people.remove',
 } as const satisfies Record<Action, string>;
 
+const memberDetail = (role: string, m: ClassMember): string => {
+    if (m.email) return `${role} · ${m.email}`;
+    if (m.username) return `${role} · @${m.username}`;
+    return role;
+};
+
 type Props = {
     classId: string;
+    className: string;
     viewerRole: ClassRole;
     viewerId: string | null;
 };
 
-const People = ({ classId, viewerRole, viewerId }: Props) => {
+const People = ({ classId, className, viewerRole, viewerId }: Props) => {
     const { t } = useTranslation();
     const members = useClassMembers(classId, true);
     const removeMember = useRemoveMember(classId);
@@ -74,6 +82,11 @@ const People = ({ classId, viewerRole, viewerId }: Props) => {
         action: Action;
         member: ClassMember;
     } | null>(null);
+    const [addOpen, setAddOpen] = useState(false);
+    // A new key on each open starts the dialog from scratch.
+    const [addKey, setAddKey] = useState(0);
+    const canAddStudents =
+        viewerRole === 'owner' || viewerRole === 'co_teacher';
 
     if (members.isPending) return <LoadingIndicator />;
     if (members.isError) {
@@ -124,9 +137,26 @@ const People = ({ classId, viewerRole, viewerId }: Props) => {
 
     return (
         <Stack spacing={1}>
-            <Typography>
-                {t('classes.peopleCount', { count: members.data.length })}
-            </Typography>
+            <Stack
+                direction="row"
+                spacing={2}
+                sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+            >
+                <Typography>
+                    {t('classes.peopleCount', { count: members.data.length })}
+                </Typography>
+                {canAddStudents && (
+                    <Button
+                        variant="outlined"
+                        onClick={() => {
+                            setAddKey((k) => k + 1);
+                            setAddOpen(true);
+                        }}
+                    >
+                        {t('classes.people.addStudents.button')}
+                    </Button>
+                )}
+            </Stack>
             <List>
                 {members.data.map((m) => {
                     const actions =
@@ -159,15 +189,15 @@ const People = ({ classId, viewerRole, viewerId }: Props) => {
                                 )
                             }
                         >
-                            {/* The server sends emails only to the class's
-                                teachers; show whatever it sent. */}
+                            {/* The server sends emails and usernames only to
+                                the class's teachers; show whatever it sent. A
+                                teacher-created account has no email. */}
                             <ListItemText
                                 primary={m.name}
-                                secondary={
-                                    m.email
-                                        ? `${t(`classes.roles.${m.role}`)} · ${m.email}`
-                                        : t(`classes.roles.${m.role}`)
-                                }
+                                secondary={memberDetail(
+                                    t(`classes.roles.${m.role}`),
+                                    m
+                                )}
                             />
                         </ListItem>
                     );
@@ -234,6 +264,15 @@ const People = ({ classId, viewerRole, viewerId }: Props) => {
                     </>
                 )}
             </Dialog>
+            {canAddStudents && (
+                <AddStudentsDialog
+                    key={addKey}
+                    classId={classId}
+                    className={className}
+                    open={addOpen}
+                    onClose={() => setAddOpen(false)}
+                />
+            )}
         </Stack>
     );
 };
