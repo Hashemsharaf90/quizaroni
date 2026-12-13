@@ -35,12 +35,19 @@ import {
     useState,
 } from 'react';
 import { Card } from 'shared/types';
-import { processImport, ImportFormat } from 'utilities/importUtils';
+import {
+    processImport,
+    CSV_FIELD_SEPARATOR,
+    ImportFormat,
+    ImportRowError,
+} from 'utilities/importUtils';
+import { decodeCsvBytes } from 'utilities/csv';
 import { parseApkg, ApkgErrorKey, MAX_APKG_BYTES } from 'utilities/ankiApkg';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import type { ParseKeys } from 'i18next';
 import ImportPreviewTable from './ImportPreviewTable';
+import ImportRowErrorList from './ImportRowErrorList';
 import {
     DuplicateMatch,
     findImportDuplicates,
@@ -145,6 +152,7 @@ export const DropOverlay = styled(Paper)(({ theme }) => ({
 const FIELD_SEPARATORS: { value: string; labelKey: ParseKeys<'common'> }[] = [
     { value: 'tab', labelKey: 'create.sepTab' },
     { value: 'comma', labelKey: 'create.sepComma' },
+    { value: CSV_FIELD_SEPARATOR, labelKey: 'create.sepCsv' },
     { value: 'space', labelKey: 'create.sepSpace' },
     { value: ' - ', labelKey: 'create.sepDash' },
     { value: 'custom', labelKey: 'create.sepCustom' },
@@ -215,6 +223,7 @@ const ImportCardsModal = ({
     const [duplicateMatches, setDuplicateMatches] = useState<
         (DuplicateMatch | null)[]
     >([]);
+    const [rowErrors, setRowErrors] = useState<ImportRowError[]>([]);
 
     const resolvedFieldSep = fieldSep === 'custom' ? fieldSepCustom : fieldSep;
     const resolvedRowSep = rowSep === 'custom' ? rowSepCustom : rowSep;
@@ -235,6 +244,7 @@ const ImportCardsModal = ({
         setSelectedRows([]);
         setMediaSkippedCount(0);
         setDuplicateMatches([]);
+        setRowErrors([]);
     }, []);
 
     const handleChange = useCallback(
@@ -309,6 +319,23 @@ const ImportCardsModal = ({
                 return;
             }
 
+            // Decode CSVs ourselves so Excel's windows-1252 output keeps its
+            // accents; other text files keep readAsText, which honours a
+            // UTF-16 BOM.
+            if (format === 'quizlet' && /\.csv$/i.test(file.name)) {
+                file.arrayBuffer()
+                    .then((buffer) => {
+                        setFieldSep(CSV_FIELD_SEPARATOR);
+                        setJsonInputText(decodeCsvBytes(buffer));
+                        setLiveError(null);
+                    })
+                    .catch(() => {
+                        setSubmitError(t('create.failedToReadFile'));
+                        setSelectedFileName(null);
+                    });
+                return;
+            }
+
             const reader = new FileReader();
             reader.onload = (e) => {
                 const text = (e.target?.result as string) ?? '';
@@ -323,6 +350,13 @@ const ImportCardsModal = ({
                         setLiveError(validateLive(text));
                     }
                 } else {
+                    // A CSV choice left over from an earlier .csv upload
+                    // would misparse a Quizlet .txt/.tsv export.
+                    if (format === 'quizlet') {
+                        setFieldSep((prev) =>
+                            prev === CSV_FIELD_SEPARATOR ? 'tab' : prev
+                        );
+                    }
                     setJsonInputText(text);
                     setLiveError(null);
                 }
@@ -427,23 +461,28 @@ const ImportCardsModal = ({
             return;
         }
 
-        const sourceText = jsonInputText.trim();
-        if (!sourceText) {
+        if (!jsonInputText.trim()) {
             setSubmitError(t('create.provideJsonContent'));
             setIsProcessing(false);
             return;
         }
 
-        const { cards, error: importError } = processImport(
-            sourceText,
-            format,
-            {
-                fieldSeparator: resolvedFieldSep,
-                rowSeparator: resolvedRowSep,
-            }
-        );
+        // Untrimmed, so leading blank lines still count toward the row
+        // numbers in rowErrors; the parsers trim each row themselves.
+        const {
+            cards,
+            error: importError,
+            rowErrors: parsedRowErrors,
+        } = processImport(jsonInputText, format, {
+            fieldSeparator: resolvedFieldSep,
+            rowSeparator: resolvedRowSep,
+        });
         if (importError) {
-            setSubmitError(importError);
+            setSubmitError(
+                format === 'quizlet' && fieldSep === CSV_FIELD_SEPARATOR
+                    ? t('create.csvNoCards')
+                    : importError
+            );
             setIsProcessing(false);
             return;
         }
@@ -454,10 +493,12 @@ const ImportCardsModal = ({
         }
 
         seedSelection(cards);
+        setRowErrors(parsedRowErrors ?? []);
         setIsProcessing(false);
     }, [
         jsonInputText,
         format,
+        fieldSep,
         resolvedFieldSep,
         resolvedRowSep,
         apkgBytes,
@@ -590,6 +631,9 @@ const ImportCardsModal = ({
                                     </>
                                 )}
                             </Typography>
+                            {rowErrors.length > 0 && (
+                                <ImportRowErrorList errors={rowErrors} />
+                            )}
                             {mediaSkippedCount > 0 && (
                                 <Alert severity="info">
                                     {t('create.apkgMediaSkipped', {
@@ -646,10 +690,11 @@ const ImportCardsModal = ({
                                         size="small"
                                         sx={{ minWidth: 180, flex: 1 }}
                                     >
-                                        <InputLabel>
+                                        <InputLabel id="import-field-sep-label">
                                             {t('create.termDefSeparator')}
                                         </InputLabel>
                                         <Select
+                                            labelId="import-field-sep-label"
                                             label={t('create.termDefSeparator')}
                                             value={fieldSep}
                                             onChange={(e) =>
@@ -681,45 +726,54 @@ const ImportCardsModal = ({
                                             sx={{ width: 140 }}
                                         />
                                     )}
-                                    <FormControl
-                                        size="small"
-                                        sx={{ minWidth: 180, flex: 1 }}
-                                    >
-                                        <InputLabel>
-                                            {t('create.rowSeparatorLabel')}
-                                        </InputLabel>
-                                        <Select
-                                            label={t(
-                                                'create.rowSeparatorLabel'
-                                            )}
-                                            value={rowSep}
-                                            onChange={(e) =>
-                                                setRowSep(
-                                                    e.target.value as string
-                                                )
-                                            }
-                                        >
-                                            {ROW_SEPARATORS.map((opt) => (
-                                                <MenuItem
-                                                    key={opt.value}
-                                                    value={opt.value}
-                                                >
-                                                    {t(opt.labelKey)}
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                    </FormControl>
-                                    {rowSep === 'custom' && (
-                                        <TextField
+                                    {/* CSV quoting decides where rows end. */}
+                                    {fieldSep !== CSV_FIELD_SEPARATOR && (
+                                        <FormControl
                                             size="small"
-                                            label={t('create.customSeparator')}
-                                            value={rowSepCustom}
-                                            onChange={(e) =>
-                                                setRowSepCustom(e.target.value)
-                                            }
-                                            sx={{ width: 140 }}
-                                        />
+                                            sx={{ minWidth: 180, flex: 1 }}
+                                        >
+                                            <InputLabel id="import-row-sep-label">
+                                                {t('create.rowSeparatorLabel')}
+                                            </InputLabel>
+                                            <Select
+                                                labelId="import-row-sep-label"
+                                                label={t(
+                                                    'create.rowSeparatorLabel'
+                                                )}
+                                                value={rowSep}
+                                                onChange={(e) =>
+                                                    setRowSep(
+                                                        e.target.value as string
+                                                    )
+                                                }
+                                            >
+                                                {ROW_SEPARATORS.map((opt) => (
+                                                    <MenuItem
+                                                        key={opt.value}
+                                                        value={opt.value}
+                                                    >
+                                                        {t(opt.labelKey)}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
                                     )}
+                                    {fieldSep !== CSV_FIELD_SEPARATOR &&
+                                        rowSep === 'custom' && (
+                                            <TextField
+                                                size="small"
+                                                label={t(
+                                                    'create.customSeparator'
+                                                )}
+                                                value={rowSepCustom}
+                                                onChange={(e) =>
+                                                    setRowSepCustom(
+                                                        e.target.value
+                                                    )
+                                                }
+                                                sx={{ width: 140 }}
+                                            />
+                                        )}
                                 </Box>
                             )}
 
