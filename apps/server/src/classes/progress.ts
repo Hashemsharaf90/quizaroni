@@ -25,7 +25,9 @@ import {
     type AnswerBatchResult,
     type AnswerRejectReason,
     type AnswerRowResults,
+    DEFAULT_ASSIGNMENT_SETTINGS,
     normalizeText,
+    resolveAssignmentSettings,
     truncateText,
 } from '@quizaroni/shared-types';
 
@@ -314,7 +316,12 @@ export function recordAnswers(
                 return n;
             };
 
-            for (const s of sessions.ok) {
+            // In start order, so when a batch holds more new sessions than
+            // the attempts left, the earliest ones are the attempts (#280).
+            const inStartOrder = [...sessions.ok].sort(
+                (a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt)
+            );
+            for (const s of inStartOrder) {
                 const into = result.sessions;
                 if (s.userId !== userId) {
                     reject(into, s.id, 'wrong_user');
@@ -324,6 +331,7 @@ export function recordAnswers(
                     .select({
                         classId: classroomAssignment.classroomId,
                         studysetUUID: classroomAssignment.studysetUUID,
+                        settings: classroomAssignment.settings,
                     })
                     .from(classroomAssignment)
                     .where(eq(classroomAssignment.id, s.assignmentId))
@@ -365,6 +373,20 @@ export function recordAnswers(
                             .run();
                     }
                     into.accepted.push(s.id);
+                    continue;
+                }
+                // Devices upload a session only once it has an answer, so each
+                // one is an attempt, finished or not (#280). Known sessions were
+                // let through above, so a resend or completion still lands.
+                const { maxAttempts } = resolveAssignmentSettings(
+                    DEFAULT_ASSIGNMENT_SETTINGS,
+                    assignment.settings
+                );
+                if (
+                    maxAttempts !== null &&
+                    sessionCount(s.assignmentId) >= maxAttempts
+                ) {
+                    reject(into, s.id, 'max_attempts');
                     continue;
                 }
                 if (
