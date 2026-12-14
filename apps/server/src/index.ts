@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import pkg from '../package.json';
 import { createApp } from './app';
 import { createAuth, lazyAuth, scrubAuthEnv } from './auth/auth';
+import { StreamHub } from './classes/stream-hub';
 import {
     describeSocial,
     parseSocialConfig,
@@ -248,6 +249,7 @@ const auth = lazyAuth(() => {
     };
 });
 
+const streamHub = new StreamHub();
 const app = createApp({
     sqlite,
     db,
@@ -265,6 +267,8 @@ const app = createApp({
     social: socialProviderIds(social),
     ai: { enabled: config.aiChat },
     classes: config.classes,
+    stream: config.stream,
+    streamHub,
 });
 
 try {
@@ -305,6 +309,13 @@ console.log(
 );
 if (config.classes) {
     console.log('Classrooms are on (QZ_CLASSES): still in development.');
+    if (config.stream) {
+        console.log('Class stream is on (QZ_STREAM): still in development.');
+    }
+} else if (config.stream) {
+    console.warn(
+        'QZ_STREAM is on but classrooms are off (QZ_CLASSES), so the class stream stays off.'
+    );
 }
 const warning = cookieWarning(publicUrl, config.insecureCookies);
 if (warning) console.warn(warning);
@@ -338,6 +349,8 @@ async function shutdown(): Promise<void> {
     stopping = true;
     let exitCode = 0;
     try {
+        // Open streams would otherwise hold server.stop() for the whole grace.
+        streamHub.closeAll();
         await Promise.race([
             Promise.all([server.stop(), mailer.flush()]),
             Bun.sleep(SHUTDOWN_GRACE_MS),
