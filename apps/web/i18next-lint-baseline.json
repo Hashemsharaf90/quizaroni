@@ -4,9 +4,6 @@
     "hardcoded: Apply color": 1,
     "hardcoded: Reset color": 1
   },
-  "src/shared/components/ImageGallery/ImageGallery.tsx": {
-    "hardcoded: Failed to load image": 1
-  },
   "src/shared/components/ManageLabelsDialog/LabelsCreateTab.tsx": {
     "hardcoded: Apply to current study set": 1,
     "hardcoded: Create": 1,
@@ -33,9 +30,6 @@
   "src/shared/components/NamedColorsDialog/NamedColorsDialog.tsx": {
     "hardcoded: Manage Named Colors": 1,
     "hardcoded: Named Colors": 1
-  },
-  "src/shared/components/ScrollToTopFab/ScrollToTopFab.tsx": {
-    "hardcoded: Scroll back to top": 2
   },
   "src/shared/components/StandardDialogTitle/StandardDialogTitle.tsx": {
     "hardcoded: Close": 1,

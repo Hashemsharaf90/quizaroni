@@ -2,8 +2,10 @@ import { useCallback } from 'react';
 import { Box, Zoom, Fab } from '@mui/material';
 import { ArrowUpward } from '@mui/icons-material';
 import useScrollTrigger from '@mui/material/useScrollTrigger';
+import { useTranslation } from 'react-i18next';
 
 const ScrollToTopFab = () => {
+    const { t } = useTranslation();
     // Use `window` instead of `body` as `document` will be `undefined` when the
     // hooks first runs. By default, useScrollTrigger will attach itself to `window`.
     const trigger = useScrollTrigger({
@@ -30,8 +32,8 @@ const ScrollToTopFab = () => {
                     onClick={scrollToTop}
                     color="primary"
                     size="small"
-                    aria-label="Scroll back to top"
-                    title="Scroll back to top"
+                    aria-label={t('nav.scrollToTop')}
+                    title={t('nav.scrollToTop')}
                 >
                     <ArrowUpward fontSize="medium" />
                 </Fab>

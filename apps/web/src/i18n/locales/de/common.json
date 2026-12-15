@@ -19,6 +19,7 @@
         "skip": "Überspringen"
     },
     "nav": {
+        "scrollToTop": "Nach oben scrollen",
         "home": "Startseite",
         "explore": "Entdecken",
         "create": "Erstellen",
@@ -223,7 +224,8 @@
         "createFailed": "Lernset konnte nicht erstellt werden. Bitte versuche es erneut."
     },
     "imageGallery": {
-        "uploaded": "Hochgeladen am {{date}}"
+        "uploaded": "Hochgeladen am {{date}}",
+        "loadFailed": "Bild konnte nicht geladen werden"
     },
     "landing": {
         "hero": {

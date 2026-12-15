@@ -180,7 +180,7 @@ const ImageGallery = ({
                             <BrokenImageContainer>
                                 <BrokenImage fontSize="large" />
                                 <Typography variant="caption">
-                                    Failed to load image
+                                    {t('imageGallery.loadFailed')}
                                 </Typography>
                                 <Typography
                                     variant="caption"

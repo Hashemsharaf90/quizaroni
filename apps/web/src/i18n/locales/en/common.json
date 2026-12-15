@@ -19,6 +19,7 @@
         "skip": "Skip"
     },
     "nav": {
+        "scrollToTop": "Scroll back to top",
         "home": "Home",
         "explore": "Explore",
         "create": "Create",
@@ -227,7 +228,8 @@
         "createFailed": "Couldn't create a study set. Please try again."
     },
     "imageGallery": {
-        "uploaded": "Uploaded {{date}}"
+        "uploaded": "Uploaded {{date}}",
+        "loadFailed": "Failed to load image"
     },
     "landing": {
         "hero": {

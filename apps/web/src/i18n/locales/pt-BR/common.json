@@ -19,6 +19,7 @@
         "skip": "Pular"
     },
     "nav": {
+        "scrollToTop": "Voltar ao topo",
         "home": "Início",
         "explore": "Explorar",
         "create": "Criar",
@@ -223,7 +224,8 @@
         "createFailed": "Não foi possível criar o conjunto de estudo. Tente novamente."
     },
     "imageGallery": {
-        "uploaded": "Enviado em {{date}}"
+        "uploaded": "Enviado em {{date}}",
+        "loadFailed": "Não foi possível carregar a imagem"
     },
     "landing": {
         "hero": {

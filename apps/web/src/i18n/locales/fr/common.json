@@ -19,6 +19,7 @@
         "skip": "Passer"
     },
     "nav": {
+        "scrollToTop": "Revenir en haut",
         "home": "Accueil",
         "explore": "Explorer",
         "create": "Créer",
@@ -223,7 +224,8 @@
         "createFailed": "Impossible de créer la liste d'étude. Veuillez réessayer."
     },
     "imageGallery": {
-        "uploaded": "Importée le {{date}}"
+        "uploaded": "Importée le {{date}}",
+        "loadFailed": "Impossible de charger l'image"
     },
     "landing": {
         "hero": {

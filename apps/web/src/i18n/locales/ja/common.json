@@ -19,6 +19,7 @@
         "skip": "スキップ"
     },
     "nav": {
+        "scrollToTop": "トップへ戻る",
         "home": "ホーム",
         "explore": "探す",
         "create": "作成",
@@ -223,7 +224,8 @@
         "createFailed": "学習セットを作成できませんでした。もう一度お試しください。"
     },
     "imageGallery": {
-        "uploaded": "{{date}}にアップロード"
+        "uploaded": "{{date}}にアップロード",
+        "loadFailed": "画像を読み込めませんでした"
     },
     "landing": {
         "hero": {
