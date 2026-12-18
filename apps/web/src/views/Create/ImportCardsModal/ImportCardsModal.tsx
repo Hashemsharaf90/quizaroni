@@ -48,6 +48,7 @@ import { useTranslation } from 'react-i18next';
 import type { ParseKeys } from 'i18next';
 import ImportPreviewTable from './ImportPreviewTable';
 import ImportRowErrorList from './ImportRowErrorList';
+import { trackEvent } from '../../../analytics/events';
 import {
     DuplicateMatch,
     findImportDuplicates,
@@ -514,11 +515,21 @@ const ImportCardsModal = ({
         if (cardsToImport.length === 0) return;
 
         onImportCards(cardsToImport);
+        // This dialog always appends to the set being edited. 'create' is for
+        // the import page that makes new sets (#573).
+        trackEvent('import-completed', { format, sets: 1, mode: 'append' });
         toast.success(
             t('create.successfullyImported', { count: cardsToImport.length })
         );
         setShowImportModal(false);
-    }, [previewCards, selectedRows, onImportCards, setShowImportModal, t]);
+    }, [
+        previewCards,
+        selectedRows,
+        onImportCards,
+        format,
+        setShowImportModal,
+        t,
+    ]);
 
     const handleBackToEdit = useCallback(() => {
         resetPreview();
