@@ -16,8 +16,16 @@ export type MailMessage = {
 
 export type Delivery = 'sent' | 'outbox' | 'failed' | 'throttled';
 
+// 'timeout' is not 'failed': the message may still arrive.
+export type SendOutcome = 'sent' | 'failed' | 'timeout';
+
 export type MailTransport = {
-    send(m: { to: string; subject: string; text: string }): Promise<void>;
+    send(m: {
+        to: string;
+        subject: string;
+        text: string;
+        replyTo?: string;
+    }): Promise<void>;
     verify?(): Promise<void>;
 };
 
@@ -125,6 +133,52 @@ export class Mailer {
                 );
             }
         });
+    }
+
+    // An operator message the caller waits on, so the user learns whether it
+    // went. nodemailer's timeouts reset on every reply and add up to no
+    // limit, so the deadline bounds the wait; the send may still finish
+    // after it.
+    async sendNow(o: {
+        to: string;
+        subject: string;
+        text: string;
+        replyTo?: string;
+        label: string;
+        timeoutMs: number;
+    }): Promise<SendOutcome> {
+        const { transport } = this;
+        if (!transport) return 'failed';
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const deadline = new Promise<'timeout'>((resolve) => {
+            timer = setTimeout(() => resolve('timeout'), o.timeoutMs);
+        });
+        try {
+            const outcome = await Promise.race([
+                transport
+                    .send({
+                        to: o.to,
+                        subject: o.subject,
+                        text: o.text,
+                        ...(o.replyTo ? { replyTo: o.replyTo } : {}),
+                    })
+                    .then(() => 'sent' as const),
+                deadline,
+            ]);
+            if (outcome === 'timeout') {
+                console.error(
+                    `Could not send ${o.label} email over SMTP (timed out).`
+                );
+            }
+            return outcome;
+        } catch (err) {
+            console.error(
+                `Could not send ${o.label} email over SMTP (${mailFailureCode(err)}).`
+            );
+            return 'failed';
+        } finally {
+            clearTimeout(timer);
+        }
     }
 
     private schedule(run: () => Promise<unknown>): void {
