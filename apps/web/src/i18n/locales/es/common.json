@@ -301,6 +301,8 @@
         "yourStudySets": "Tus Sets de Estudio",
         "toolbar": {
             "searchPlaceholder": "Buscar sets de estudio...",
+            "searchLabel": "Buscar sets de estudio",
+            "clearSearch": "Borrar búsqueda",
             "filtersDialogTitle": "Buscar y ordenar",
             "done": "Listo",
             "sortBy": "Ordenar por",
@@ -415,6 +417,9 @@
         "title": "Notas",
         "sortNotes": "Ordenar notas",
         "openNotesDrawer": "Abrir panel de notas",
+        "searchPlaceholder": "Buscar notas...",
+        "searchLabel": "Buscar notas",
+        "clearSearch": "Borrar búsqueda",
         "aToZ": "A → Z",
         "zToA": "Z → A",
         "newestFirst": "Más Recientes Primero",

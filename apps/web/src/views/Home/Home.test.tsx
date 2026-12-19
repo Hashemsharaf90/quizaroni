@@ -192,6 +192,29 @@ describe('Home', () => {
         expect(keyErrors).toEqual([]);
     });
 
+    // The name stays put and aria-pressed carries the state (#405).
+    it.each(['grid', 'table'])(
+        'marks the favorite button as pressed once saved (%s view)',
+        async (view) => {
+            localStorage.setItem('homeView', view);
+            renderHome();
+
+            const favorite = await screen.findByRole('button', {
+                name: 'Favorite',
+            });
+            expect(favorite.getAttribute('aria-pressed')).toBe('false');
+            fireEvent.click(favorite);
+
+            await waitFor(() =>
+                expect(
+                    screen
+                        .getByRole('button', { name: 'Favorite' })
+                        .getAttribute('aria-pressed')
+                ).toBe('true')
+            );
+        }
+    );
+
     // Favorite leaves the menu open while its save updates the list (#227, #418).
     it('keeps the context menu on its set after its favorite saves', async () => {
         studysets = [validSet, otherSet, stub];

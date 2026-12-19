@@ -309,7 +309,10 @@ const NotesDrawer = (props: Props) => {
         <TextField
           fullWidth
           size="small"
-          placeholder="Search notes..."
+          placeholder={t("notesDrawer.searchPlaceholder")}
+          inputProps={{
+            "aria-label": t("notesDrawer.searchLabel"),
+          }}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           sx={{
@@ -327,6 +330,7 @@ const NotesDrawer = (props: Props) => {
             endAdornment: searchQuery ? (
               <InputAdornment position="end">
                 <IconButton
+                  aria-label={t("notesDrawer.clearSearch")}
                   size="small"
                   onClick={() => setSearchQuery("")}
                   sx={{ p: 0 }}

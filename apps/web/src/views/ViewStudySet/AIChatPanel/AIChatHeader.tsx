@@ -61,7 +61,12 @@ const AIChatHeader = ({
                     >
                         <DeleteOutline fontSize="small" />
                     </IconButton>
-                    <IconButton size="small" onClick={onClose}>
+                    <IconButton
+                        aria-label={t('aiChat.closePanel')}
+                        size="small"
+                        onClick={onClose}
+                        title={t('aiChat.closePanel')}
+                    >
                         <Close fontSize="small" />
                     </IconButton>
                 </Box>

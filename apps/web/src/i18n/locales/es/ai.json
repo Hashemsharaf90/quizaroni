@@ -66,6 +66,7 @@
         "apiKeyMasked": "Clave configurada",
         "saveKey": "Guardar Clave",
         "deleteKey": "Borrar Clave",
+        "showApiKey": "Mostrar clave API",
         "testConnection": "Probar Conexión",
         "testSuccess": "¡Conexión exitosa!",
         "testError": "Error de conexión. Por favor revisa tu clave API.",

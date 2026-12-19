@@ -152,7 +152,10 @@ const HomeToolbar = ({
         <TextField
             placeholder={t('home.toolbar.searchPlaceholder')}
             fullWidth={isSmallScreen}
-            inputProps={{ 'data-shortcut-search': 'true' }}
+            inputProps={{
+                'data-shortcut-search': 'true',
+                'aria-label': t('home.toolbar.searchLabel'),
+            }}
             InputProps={{
                 startAdornment: (
                     <InputAdornment position="start">
@@ -161,7 +164,11 @@ const HomeToolbar = ({
                 ),
                 endAdornment: searchText ? (
                     <InputAdornment position="end">
-                        <IconButton onClick={clearSearchText} size="small">
+                        <IconButton
+                            aria-label={t('home.toolbar.clearSearch')}
+                            onClick={clearSearchText}
+                            size="small"
+                        >
                             <CloseRounded />
                         </IconButton>
                     </InputAdornment>

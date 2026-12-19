@@ -250,7 +250,13 @@ const ViewStudySetCard = ({ card, index, selectedStudyset }: Props) => {
                             title={t('common:viewStudySet.markImportant')}
                             placement="top"
                         >
-                            <IconButton onClick={markCardAsImportant}>
+                            <IconButton
+                                aria-label={t(
+                                    'common:viewStudySet.markImportant'
+                                )}
+                                aria-pressed={!!card.important}
+                                onClick={markCardAsImportant}
+                            >
                                 {card.important ? (
                                     <Star
                                         sx={{

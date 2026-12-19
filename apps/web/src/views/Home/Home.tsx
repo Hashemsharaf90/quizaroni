@@ -193,6 +193,8 @@ const Home = (props: Props) => {
                     const currentFavorited = params.value;
                     return (
                         <IconButton
+                            aria-label={t('home.favorite')}
+                            aria-pressed={!!currentFavorited}
                             onClick={(event) => {
                                 event.stopPropagation();
                                 updateStudyset({

@@ -301,6 +301,8 @@
         "yourStudySets": "Your Study Sets",
         "toolbar": {
             "searchPlaceholder": "Search study sets...",
+            "searchLabel": "Search study sets",
+            "clearSearch": "Clear search",
             "filtersDialogTitle": "Search and sort",
             "done": "Done",
             "sortBy": "Sort by",
@@ -415,6 +417,9 @@
         "title": "Notes",
         "sortNotes": "Sort notes",
         "openNotesDrawer": "Open notes drawer",
+        "searchPlaceholder": "Search notes...",
+        "searchLabel": "Search notes",
+        "clearSearch": "Clear search",
         "aToZ": "A → Z",
         "zToA": "Z → A",
         "newestFirst": "Newest First",

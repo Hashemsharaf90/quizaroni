@@ -66,6 +66,7 @@
         "apiKeyMasked": "Key configured",
         "saveKey": "Save Key",
         "deleteKey": "Delete Key",
+        "showApiKey": "Show API key",
         "testConnection": "Test Connection",
         "testSuccess": "Connection successful!",
         "testError": "Connection failed. Please check your API key.",

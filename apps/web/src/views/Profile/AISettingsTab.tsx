@@ -263,6 +263,9 @@ const AISettingsTab = ({ userData }: Props) => {
                                         icon={<CheckCircle />}
                                         action={
                                             <IconButton
+                                                aria-label={t(
+                                                    'aiSettings.deleteKey'
+                                                )}
                                                 color="inherit"
                                                 size="small"
                                                 onClick={handleDeleteKey}
@@ -285,11 +288,22 @@ const AISettingsTab = ({ userData }: Props) => {
                                         placeholder={
                                             currentProviderConfig.keyPlaceholder
                                         }
+                                        inputProps={{
+                                            'aria-label': t(
+                                                'aiSettings.apiKey'
+                                            ),
+                                        }}
                                         size="small"
                                         InputProps={{
                                             endAdornment: (
                                                 <InputAdornment position="end">
                                                     <IconButton
+                                                        aria-label={t(
+                                                            'aiSettings.showApiKey'
+                                                        )}
+                                                        aria-pressed={
+                                                            showApiKey
+                                                        }
                                                         onClick={() =>
                                                             setShowApiKey(
                                                                 !showApiKey
