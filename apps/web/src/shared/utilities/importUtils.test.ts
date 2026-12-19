@@ -7,6 +7,7 @@ import {
     parseMarkdownCards,
     processImport,
     processImportedCards,
+    validateAndNormalizeCard,
 } from './importUtils';
 
 describe('resolveSeparator', () => {
@@ -384,6 +385,7 @@ describe('parseMarkdownCards', () => {
             'Found in eukaryotic cells',
             'Has its own DNA',
         ]);
+        expect(cards[0]?.notes.every((n) => n.noteUUID)).toBe(true);
     });
 
     it('skips the metadata header block (title/description/label/downloaded on)', () => {
@@ -513,6 +515,75 @@ describe('processImportedCards (JSON) remains intact', () => {
                 '[{"term":"A","definition":"B"},{"term":"C","definition":"D"}]'
             ).cards
         ).toHaveLength(2);
+    });
+
+    it.each([
+        [
+            'keyed cards, as in a downloaded set',
+            '{"cards":{"Card 1":{"term":"A","definition":"B"},"Card 2":{"term":"C","definition":"D"}},"metadata":{"title":"t"}}',
+        ],
+        [
+            'a list of cards',
+            '{"cards":[{"term":"A","definition":"B"},{"term":"C","definition":"D"}]}',
+        ],
+    ])('parses a cards wrapper holding %s', (_shape, json) => {
+        const { cards, error } = processImportedCards(json);
+        expect(error).toBeNull();
+        expect(cards.map((card) => [card.term, card.definition])).toEqual([
+            ['A', 'B'],
+            ['C', 'D'],
+        ]);
+    });
+
+    it.each(['{"cards":{}}', '{"cards":[]}'])(
+        'reports no cards for an empty wrapper: %s',
+        (json) => {
+            const { cards, error } = processImportedCards(json);
+            expect(cards).toEqual([]);
+            expect(error).toBe('No cards found to import');
+        }
+    );
+
+    it('gives a card a new cardUUID in place of the one in the file', () => {
+        const card = validateAndNormalizeCard({
+            term: 'A',
+            definition: 'B',
+            cardUUID: 'source-uuid',
+        });
+        expect(card?.cardUUID).toBeTruthy();
+        expect(card?.cardUUID).not.toBe('source-uuid');
+    });
+
+    it('keeps only notes with text and gives each a new noteUUID', () => {
+        const card = validateAndNormalizeCard({
+            term: 'A',
+            definition: 'B',
+            notes: [
+                { text: 'first', noteUUID: 'source-note' },
+                { text: '', noteUUID: 'source-note' },
+                { noteUUID: 'no-text' },
+                { text: 5 },
+                'plain string',
+                null,
+            ],
+        });
+        expect(card?.notes.map((note) => note.text)).toEqual(['first', '']);
+        const ids = card?.notes.map((note) => note.noteUUID) ?? [];
+        expect(ids.every(Boolean)).toBe(true);
+        expect(new Set([...ids, 'source-note']).size).toBe(3);
+    });
+
+    it.each([
+        ['an array', (cards: unknown[]) => cards],
+        ['a cards wrapper', (cards: unknown[]) => ({ cards })],
+    ])('gives cards sharing a cardUUID distinct ones in %s', (_shape, wrap) => {
+        const source = { term: 'A', definition: 'B', cardUUID: 'source-uuid' };
+        const { cards } = processImportedCards(
+            JSON.stringify(wrap([source, { ...source, term: 'C' }]))
+        );
+        const ids = cards.map((card) => card.cardUUID);
+        expect(ids).toHaveLength(2);
+        expect(new Set([...ids, 'source-uuid']).size).toBe(3);
     });
 
     it('reports invalid JSON', () => {

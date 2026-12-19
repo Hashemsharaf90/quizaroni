@@ -22,7 +22,9 @@ export const parseImportedJSON = (
 
 /**
  * Normalizes parsed JSON to an array of raw card objects
- * Accepts both single object and array of objects
+ * Accepts a single card, an array of cards, or a downloaded set:
+ * `{ cards }` holding either an array or an object of cards. Anything beside
+ * `cards`, such as `metadata`, is ignored.
  */
 export const normalizeToCardArray = (
     parsed: unknown
@@ -35,6 +37,10 @@ export const normalizeToCardArray = (
                 return { rawCards: [], error: 'Empty array provided' };
             }
             return { rawCards: parsed, error: null };
+        }
+        const { cards } = parsed as { cards?: unknown };
+        if (typeof cards === 'object' && cards !== null) {
+            return { rawCards: Object.values(cards), error: null };
         }
         // If it's a single object, wrap it in an array
         return { rawCards: [parsed], error: null };
@@ -74,12 +80,20 @@ export const validateAndNormalizeCard = (rawCard: any): Card | null => {
     const normalized: Card = {
         term: rawCard.term.trim(),
         definition: rawCard.definition.trim(),
-        cardUUID: rawCard.cardUUID || randomUUID(),
+        // Review progress is keyed by cardUUID alone, so an imported card must
+        // never keep the one from the file.
+        cardUUID: randomUUID(),
         categories: Array.isArray(rawCard.categories)
             ? rawCard.categories.filter((cat: any) => typeof cat === 'string')
             : [],
         files: Array.isArray(rawCard.files) ? rawCard.files : [],
-        notes: Array.isArray(rawCard.notes) ? rawCard.notes : [],
+        // The notes drawer tracks the note being edited by noteUUID alone, so
+        // the file's IDs can't be reused here either.
+        notes: Array.isArray(rawCard.notes)
+            ? rawCard.notes
+                  .filter((note: any) => typeof note?.text === 'string')
+                  .map((note: any) => ({ ...note, noteUUID: randomUUID() }))
+            : [],
         important: rawCard.important === true,
         backgroundColor: rawCard.backgroundColor || undefined,
         textColor: rawCard.textColor || undefined,
@@ -391,10 +405,7 @@ const parseMarkdownCardBlocks = (
             const normalized = validateAndNormalizeCard({
                 term,
                 definition,
-                notes: noteLines.map((text) => ({
-                    text,
-                    noteUUID: randomUUID(),
-                })),
+                notes: noteLines.map((text) => ({ text })),
             });
             if (normalized) {
                 cards.push(normalized);
