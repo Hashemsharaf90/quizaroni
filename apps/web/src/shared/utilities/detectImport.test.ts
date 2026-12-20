@@ -49,17 +49,21 @@ describe('detectTextFormat', () => {
 });
 
 describe('detectImportFile', () => {
-    it.each(['deck.apkg', 'DECK.APKG', 'deck.zip', 'deck'])(
-        'reads %s as an Anki package',
-        (name) => {
-            expect(detectImportFile(name, ZIP)).toEqual({
-                format: 'apkg',
-                bytes: ZIP,
-            });
-        }
-    );
+    it.each([
+        'deck.apkg',
+        'DECK.APKG',
+        'backup.colpkg',
+        'BACKUP.COLPKG',
+        'deck.zip',
+        'deck',
+    ])('reads %s as an Anki package', (name) => {
+        expect(detectImportFile(name, ZIP)).toEqual({
+            format: 'apkg',
+            bytes: ZIP,
+        });
+    });
 
-    it.each(['backup.colpkg', 'sheet.xlsx', 'notes.docx', 'cards.csv'])(
+    it.each(['sheet.xlsx', 'notes.docx', 'cards.csv'])(
         'refuses %s, a zip that is not a package',
         (name) => {
             expect(detectImportFile(name, ZIP)).toBeNull();
