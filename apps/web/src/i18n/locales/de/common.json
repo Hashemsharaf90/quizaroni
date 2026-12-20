@@ -24,6 +24,7 @@
         "explore": "Entdecken",
         "create": "Erstellen",
         "createStudySet": "Lernset erstellen",
+        "import": "Importieren",
         "profile": "Profil",
         "logout": "Abmelden",
         "login": "Anmelden",
@@ -272,6 +273,11 @@
                 "description": "Veröffentliche ein Lernset für alle und stöbere in Entdecken durch die Community, oder halte es privat. Alles funktioniert offline und deine Daten lassen sich jederzeit exportieren."
             }
         },
+        "switching": {
+            "heading": "Wechselst du von Quizlet oder Anki?",
+            "body": "Nimm deine Karten mit. Registriere dich kostenlos und importiere deinen Quizlet-Export, dein Anki-Deck oder eine CSV-Datei.",
+            "button": "Registrieren und importieren"
+        },
         "howItWorks": {
             "sectionTitle": "In unter einer Minute startklar",
             "step1": {
@@ -322,7 +328,8 @@
         "noLabels": "Keine",
         "rowsPerPage": "Zeilen pro Seite",
         "noStudySetsTitle": "Noch keine Lernsets",
-        "noStudySetsBody": "Erstelle zum Einstieg dein erstes Lernset! Füge Karteikarten hinzu, organisiere sie und leg los.",
+        "noStudySetsBody": "Erstelle dein erstes Lernset oder importiere vorhandene Karten aus Quizlet, Anki oder einer Datei.",
+        "loadFailed": "Deine Lernsets konnten nicht geladen werden.",
         "createFirstStudySet": "Erstes Lernset erstellen",
         "noResultsTitle": "Keine Ergebnisse gefunden",
         "noResultsBody": "Versuche, deine Suche oder Filter anzupassen",

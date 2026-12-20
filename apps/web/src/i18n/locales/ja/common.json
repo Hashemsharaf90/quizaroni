@@ -24,6 +24,7 @@
         "explore": "探す",
         "create": "作成",
         "createStudySet": "学習セットを作成",
+        "import": "インポート",
         "profile": "プロフィール",
         "logout": "ログアウト",
         "login": "ログイン",
@@ -272,6 +273,11 @@
                 "description": "学習セットを公開して「探す」でコミュニティと共有することも、非公開にすることも可能。オフラインでも動作し、いつでもデータをエクスポートできます。"
             }
         },
+        "switching": {
+            "heading": "QuizletやAnkiからの乗り換えですか？",
+            "body": "カードをそのまま持ち込めます。無料登録して、Quizletのエクスポート、Ankiのデッキ、CSVファイルをインポートしましょう。",
+            "button": "登録してインポート"
+        },
         "howItWorks": {
             "sectionTitle": "1分以内にスタート",
             "step1": {
@@ -322,7 +328,8 @@
         "noLabels": "なし",
         "rowsPerPage": "ページあたりの行数",
         "noStudySetsTitle": "学習セットはまだありません",
-        "noStudySetsBody": "最初の学習セットを作成して始めましょう！フラッシュカードを追加して整理し、学習をスタートできます。",
+        "noStudySetsBody": "最初の学習セットを作成するか、Quizlet、Anki、ファイルから手持ちのカードをインポートしましょう。",
+        "loadFailed": "学習セットを読み込めませんでした。",
         "createFirstStudySet": "最初の学習セットを作成",
         "noResultsTitle": "結果が見つかりませんでした",
         "noResultsBody": "検索条件やフィルターを変更してみてください",

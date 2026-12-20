@@ -24,6 +24,7 @@
         "explore": "Explorar",
         "create": "Crear",
         "createStudySet": "Crear Set de Estudio",
+        "import": "Importar",
         "profile": "Perfil",
         "logout": "Cerrar Sesión",
         "login": "Iniciar Sesión",
@@ -277,6 +278,11 @@
                 "description": "Publica un set para que cualquiera lo estudie y explora la comunidad en Explorar, o mantenlo privado. Todo funciona sin conexión y puedes exportar tus datos cuando quieras."
             }
         },
+        "switching": {
+            "heading": "¿Vienes de Quizlet o Anki?",
+            "body": "Trae tus tarjetas. Regístrate gratis e importa tu exportación de Quizlet, tu mazo de Anki o un archivo CSV.",
+            "button": "Regístrate e Importa"
+        },
         "howItWorks": {
             "sectionTitle": "Empieza en menos de un minuto",
             "step1": {
@@ -329,7 +335,8 @@
         "noLabels": "Ninguna",
         "rowsPerPage": "Filas por página",
         "noStudySetsTitle": "Aún no tienes sets de estudio",
-        "noStudySetsBody": "¡Empieza creando tu primer set de estudio! Agrega tarjetas, organízalas y comienza a aprender.",
+        "noStudySetsBody": "Crea tu primer set de estudio o importa las tarjetas que ya tienes de Quizlet, Anki o un archivo.",
+        "loadFailed": "No se pudieron cargar tus sets de estudio.",
         "createFirstStudySet": "Crea tu primer set de estudio",
         "noResultsTitle": "No se encontraron resultados",
         "noResultsBody": "Prueba a ajustar tu búsqueda o los filtros",

@@ -24,6 +24,7 @@
         "explore": "Explorer",
         "create": "Créer",
         "createStudySet": "Créer une liste d'étude",
+        "import": "Importer",
         "profile": "Profil",
         "logout": "Déconnexion",
         "login": "Connexion",
@@ -272,6 +273,11 @@
                 "description": "Publiez une liste pour que tout le monde puisse l'étudier et parcourez les créations de la communauté dans Explorer, ou gardez-la privée. Tout fonctionne hors ligne et vos données sont exportables à tout moment."
             }
         },
+        "switching": {
+            "heading": "Vous venez de Quizlet ou d'Anki ?",
+            "body": "Emportez vos cartes. Inscrivez-vous gratuitement, puis importez votre export Quizlet, votre paquet Anki ou un fichier CSV.",
+            "button": "S'inscrire et importer"
+        },
         "howItWorks": {
             "sectionTitle": "Lancez-vous en moins d'une minute",
             "step1": {
@@ -322,7 +328,8 @@
         "noLabels": "Aucune",
         "rowsPerPage": "Lignes par page",
         "noStudySetsTitle": "Aucune liste d'étude pour le moment",
-        "noStudySetsBody": "Lancez-vous en créant votre première liste d'étude ! Ajoutez des flashcards, organisez-les et commencez à apprendre.",
+        "noStudySetsBody": "Créez votre première liste d'étude ou importez les cartes que vous avez déjà depuis Quizlet, Anki ou un fichier.",
+        "loadFailed": "Impossible de charger vos listes d'étude.",
         "createFirstStudySet": "Créer votre première liste d'étude",
         "noResultsTitle": "Aucun résultat trouvé",
         "noResultsBody": "Essayez de modifier votre recherche ou vos filtres",
