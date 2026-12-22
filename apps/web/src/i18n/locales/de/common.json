@@ -48,6 +48,15 @@
         "signUp": "Registrieren",
         "explore": "Entdecken",
         "profile": "Profil",
+        "classes": "Kurse",
+        "joinClass": "Einem Kurs beitreten",
+        "class": "Kurs",
+        "forgotPassword": "Passwort vergessen",
+        "resetPassword": "Passwort zurücksetzen",
+        "changePassword": "Passwort ändern",
+        "admin": "Verwaltung",
+        "study": "Lernen",
+        "landing": "Karteikarten und Quizze",
         "import": "Importieren"
     },
     "labels": {

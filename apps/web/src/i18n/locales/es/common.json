@@ -52,6 +52,12 @@
         "classes": "Clases",
         "joinClass": "Unirse a una clase",
         "class": "Clase",
+        "forgotPassword": "Contraseña olvidada",
+        "resetPassword": "Restablecer contraseña",
+        "changePassword": "Cambiar contraseña",
+        "admin": "Administración",
+        "study": "Estudiar",
+        "landing": "Tarjetas y cuestionarios",
         "import": "Importar"
     },
     "labels": {

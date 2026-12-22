@@ -1,4 +1,6 @@
 import { Box, useTheme } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import useBrowserTitle from 'hooks/useBrowserTitle';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import Hero from './sections/Hero';
 import Features from './sections/Features';
@@ -10,6 +12,8 @@ import FooterCTA from './sections/FooterCTA';
 // layout and the rest of framer-motion. The features load synchronously so
 // sections that start at opacity 0 never wait on another request.
 const Landing = () => {
+    const { t } = useTranslation();
+    useBrowserTitle(t('pageTitles.landing'));
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
 

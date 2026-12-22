@@ -48,6 +48,15 @@
         "signUp": "Cadastrar-se",
         "explore": "Explorar",
         "profile": "Perfil",
+        "classes": "Turmas",
+        "joinClass": "Entrar em uma turma",
+        "class": "Turma",
+        "forgotPassword": "Esqueci minha senha",
+        "resetPassword": "Redefinir senha",
+        "changePassword": "Alterar senha",
+        "admin": "Administração",
+        "study": "Estudar",
+        "landing": "Flashcards e quizzes",
         "import": "Importar"
     },
     "labels": {

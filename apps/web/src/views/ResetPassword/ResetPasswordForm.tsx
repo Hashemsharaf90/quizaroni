@@ -6,7 +6,6 @@ import {
 } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, Link, Paper, Typography } from '@mui/material';
-import { PAGE_TITLES } from 'shared/constants';
 import { resetPassword } from 'shared/auth/session/sessionClient';
 import PasswordField from 'shared/components/PasswordField/PasswordField';
 import useBrowserTitle from 'hooks/useBrowserTitle';
@@ -22,8 +21,8 @@ type FieldErrors = Partial<Record<'password' | 'confirm', string>>;
 
 // Self-host only: the page a reset link opens.
 const ResetPasswordForm = () => {
-    const { t } = useTranslation('auth');
-    useBrowserTitle(PAGE_TITLES.RESET_PASSWORD);
+    const { t } = useTranslation(['auth', 'common']);
+    useBrowserTitle(t('common:pageTitles.resetPassword'));
     const navigate = useNavigate();
     const [params] = useSearchParams();
     const token = params.get('token') ?? '';

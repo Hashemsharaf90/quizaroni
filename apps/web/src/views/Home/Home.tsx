@@ -32,7 +32,6 @@ import { useGetUser, useUpdateUserMetadata } from 'state/api/usersAPI';
 import {
     DEFAULT_USER_RESPONSE,
     HOME_LAYOUTS,
-    PAGE_TITLES,
     SORT_DIRECTIONS,
 } from 'shared/constants';
 import DueAssignments from './DueAssignments';
@@ -150,7 +149,7 @@ const Home = (props: Props) => {
     const { mutate: updateStudyset } = useUpdateStudyset();
     const { mutate: updateUserMetadata } = useUpdateUserMetadata();
 
-    useBrowserTitle(PAGE_TITLES.HOME);
+    useBrowserTitle(t('pageTitles.home'));
 
     /* State */
     const [searchText, setSearchText] = useState<string>('');

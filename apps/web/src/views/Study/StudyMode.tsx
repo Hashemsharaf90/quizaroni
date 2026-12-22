@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import useBrowserTitle from 'hooks/useBrowserTitle';
 import { useParams, useSearchParams, Navigate } from 'react-router-dom';
 import { STUDY_MODES } from 'shared/constants';
 import type { StudyMode as StudyModeId } from 'shared/types';
@@ -21,6 +23,15 @@ import { StudyLoading, StudyUnavailable } from './shared/StudyLoadState';
 const isStudyMode = (mode: string | undefined): mode is StudyModeId =>
     (Object.values(STUDY_MODES) as string[]).includes(mode ?? '');
 
+// Mode IDs use hyphens; the study locale keys are camelCase.
+const MODE_TITLE_KEYS = {
+    flashcards: 'flashcards',
+    'multiple-choice': 'multipleChoice',
+    matching: 'matching',
+    'type-write': 'typeWrite',
+    review: 'review',
+} as const satisfies Record<StudyModeId, string>;
+
 type GateProps = {
     studysetId: string;
     mode: StudyModeId;
@@ -35,12 +46,19 @@ const StudySetGate = ({
     assignmentId,
     cardFilter,
 }: GateProps) => {
+    const { t } = useTranslation();
+    const { t: tStudy } = useTranslation('study');
     const { data, isLoading, failure } = useStudyableSet(studysetId);
     const studyset = data?.studyset;
     const filterKey = cardFilterKey(cardFilter);
     // Before the early returns, so the hook count doesn't change once the set
     // loads. Keyed on the filter's name: the filter object is new each render,
     // and the views use these cards in effect dependencies.
+    useBrowserTitle(
+        studyset?.title
+            ? `${studyset.title} | ${tStudy(`modes.${MODE_TITLE_KEYS[mode]}.title`)}`
+            : t('pageTitles.study')
+    );
     const cards = useMemo(
         () =>
             studyset?.cards ? applyCardFilter(studyset.cards, cardFilter) : [],

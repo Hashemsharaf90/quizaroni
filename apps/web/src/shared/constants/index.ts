@@ -38,19 +38,6 @@ export const QUERY_PARAMS = {
     EXPLORE_QUERY: 'q',
 } as const;
 
-export const PAGE_TITLES = {
-    CREATE: 'Create',
-    EDIT: 'Edit',
-    HOME: 'Home',
-    LOGIN: 'Login',
-    SIGN_UP: 'Sign Up',
-    PROFILE: 'Profile',
-    FORGOT_PASSWORD: 'Forgot Password',
-    RESET_PASSWORD: 'Reset Password',
-    CHANGE_PASSWORD: 'Change Password',
-    ADMIN: 'Admin',
-};
-
 export const SIGNUP_SUCCESS_MSG = 'Account successfully created!';
 export const SIGNUP_ERROR_MSG = 'Could not create an account';
 export const LOGIN_SUCCESS_MSG = 'Successfully logged in!';

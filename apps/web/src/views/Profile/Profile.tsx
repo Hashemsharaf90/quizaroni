@@ -17,7 +17,6 @@ import {
 import { useGetUser } from 'state/api/usersAPI';
 import {
     DEFAULT_USER_RESPONSE,
-    PAGE_TITLES,
     QUERY_PARAMS,
 } from 'shared/constants';
 import useBrowserTitle from 'hooks/useBrowserTitle';
@@ -50,7 +49,7 @@ const Profile = (props: Props) => {
         } = DEFAULT_USER_RESPONSE,
     } = useGetUser();
 
-    useBrowserTitle(PAGE_TITLES.PROFILE);
+    useBrowserTitle(t('pageTitles.profile'));
     const aiEnabled = useAIChatEnabled();
     const validTabs = tabsFor(aiEnabled);
 

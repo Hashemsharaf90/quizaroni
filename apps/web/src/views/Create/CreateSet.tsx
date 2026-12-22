@@ -177,7 +177,9 @@ const CreateSet = (props: Props) => {
     // the set was changed elsewhere since (#610).
     const baseRef = useRef(selectedStudyset);
 
-    useBrowserTitle('Edit');
+    useBrowserTitle(
+        t(studysetUUID ? 'pageTitles.edit' : 'pageTitles.create')
+    );
 
     /* #region Drag and Drop */
     const sensors = useSensors(

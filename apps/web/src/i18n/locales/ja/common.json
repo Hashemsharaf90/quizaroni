@@ -48,6 +48,15 @@
         "signUp": "新規登録",
         "explore": "探す",
         "profile": "プロフィール",
+        "classes": "クラス",
+        "joinClass": "クラスに参加",
+        "class": "クラス",
+        "forgotPassword": "パスワードをお忘れですか",
+        "resetPassword": "パスワードをリセット",
+        "changePassword": "パスワードを変更",
+        "admin": "管理",
+        "study": "学習",
+        "landing": "フラッシュカードとクイズ",
         "import": "インポート"
     },
     "labels": {

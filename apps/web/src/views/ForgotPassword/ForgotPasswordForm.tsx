@@ -10,7 +10,6 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import { PAGE_TITLES } from 'shared/constants';
 import { requestPasswordReset } from 'shared/auth/session/sessionClient';
 import useBrowserTitle from 'hooks/useBrowserTitle';
 import { authErrorMessage } from 'views/Login/authErrorMessage';
@@ -23,8 +22,8 @@ import {
 // Self-host only. The confirmation is the same whether or not the email has
 // an account, and covers servers that don't send email.
 const ForgotPasswordForm = () => {
-    const { t } = useTranslation('auth');
-    useBrowserTitle(PAGE_TITLES.FORGOT_PASSWORD);
+    const { t } = useTranslation(['auth', 'common']);
+    useBrowserTitle(t('common:pageTitles.forgotPassword'));
     const [email, setEmail] = useState('');
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);

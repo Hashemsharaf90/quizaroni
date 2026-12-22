@@ -20,6 +20,7 @@ describe('NotFound', () => {
             screen.getByRole('heading', { name: 'notFound.title' })
         ).toBeTruthy();
         expect(screen.getByText('notFound.body')).toBeTruthy();
+        expect(document.title).toBe('Quizaroni | notFound.title');
     });
 
     it('links back to the home page', () => {

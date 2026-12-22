@@ -2,7 +2,6 @@ import { FormEvent, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, Paper, Typography } from '@mui/material';
-import { PAGE_TITLES } from 'shared/constants';
 import { useSession } from 'shared/auth/session/SessionProvider';
 import PasswordField from 'shared/components/PasswordField/PasswordField';
 import { toReturnPath } from 'shared/utilities/returnPath';
@@ -20,8 +19,8 @@ type FieldErrors = Partial<Record<'password' | 'confirm', string>>;
 // Where a teacher-created account lands until its temporary password is
 // changed (#275); any signed-in credential account can use it.
 const ChangePasswordForm = () => {
-    const { t } = useTranslation('auth');
-    useBrowserTitle(PAGE_TITLES.CHANGE_PASSWORD);
+    const { t } = useTranslation(['auth', 'common']);
+    useBrowserTitle(t('common:pageTitles.changePassword'));
     const { user, changePassword, signOut } = useSession();
     const location = useLocation();
     const navigate = useNavigate();
