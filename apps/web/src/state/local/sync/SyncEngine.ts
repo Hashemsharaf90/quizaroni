@@ -16,7 +16,8 @@ import { isClaimCurrent } from '../owner';
 import { studysetRepository, userRepository } from '../repositories';
 import { syncPendingAnswers } from './answerSync';
 import {
-    isCardProgressPulled,
+    isCardProgressPullDue,
+    markCardProgressStale,
     pullCardProgress,
     pushPendingCardProgress,
 } from './cardProgressSync';
@@ -90,6 +91,9 @@ export class SyncEngine {
     };
     private pollTimer: ReturnType<typeof setInterval> | null = null;
     private isOnline: boolean = navigator.onLine;
+    // Separate from the status, which going offline and back online changes
+    // while a pass is still running.
+    private passRunning = false;
 
     constructor(options: Partial<SyncOptions> = {}) {
         this.options = { ...DEFAULT_OPTIONS, ...options };
@@ -118,22 +122,24 @@ export class SyncEngine {
 
         // Initial sync
         this.sync();
+
+        document.addEventListener('visibilitychange', this.onReturn);
+        // A page beside or partly behind another window never becomes hidden.
+        window.addEventListener('focus', this.onReturn);
     }
 
     stop(): void {
         if (this.pollTimer) {
             clearInterval(this.pollTimer);
             this.pollTimer = null;
+            document.removeEventListener('visibilitychange', this.onReturn);
+            window.removeEventListener('focus', this.onReturn);
         }
     }
 
     async sync(): Promise<void> {
         // Skip if disabled, offline, or already syncing
-        if (
-            !this.options.enabled ||
-            !this.isOnline ||
-            this.state.status === 'syncing'
-        ) {
+        if (!this.options.enabled || !this.isOnline || this.isSyncing()) {
             return;
         }
 
@@ -149,13 +155,18 @@ export class SyncEngine {
         }
 
         const hasPending = await hasPendingSync();
+        // Another call may have started a pass during the check above. Two
+        // passes would send each study set twice.
+        if (this.isSyncing()) return;
         if (!hasPending) {
             // Keeps failedCount current between passes.
             await this.updatePendingCount();
-            this.setState({ status: 'idle' });
+            if (!this.isSyncing()) this.setState({ status: 'idle' });
+            await this.pullWhenIdle();
             return;
         }
 
+        this.passRunning = true;
         this.setState({ status: 'syncing' });
 
         // Each phase records its failures and carries on, so one bad item
@@ -176,6 +187,8 @@ export class SyncEngine {
                 errors.push(error);
             }
         }
+
+        this.passRunning = false;
 
         if (errors.length === 0) {
             this.setState({
@@ -213,6 +226,18 @@ export class SyncEngine {
     }
 
     // ========== Private Methods ==========
+
+    private isSyncing(): boolean {
+        return this.passRunning;
+    }
+
+    // Reviews may have been made on another device while the user was away.
+    private onReturn = (): void => {
+        if (document.hidden) return;
+        markCardProgressStale();
+        // Skipped when one just ran; the next poll or grade pulls instead.
+        if (isCardProgressPullDue()) void this.sync();
+    };
 
     private setState(updates: Partial<SyncState>): void {
         this.state = { ...this.state, ...updates };
@@ -261,7 +286,8 @@ export class SyncEngine {
     private setupNetworkListeners(): void {
         window.addEventListener('online', () => {
             this.isOnline = true;
-            this.setState({ status: 'idle' });
+            this.setState({ status: this.isSyncing() ? 'syncing' : 'idle' });
+            markCardProgressStale();
             this.sync(); // Trigger immediate sync
         });
 
@@ -443,16 +469,29 @@ export class SyncEngine {
         if (upload) await syncPendingAnswers(upload);
     }
 
-    // Pulls too until a pull has finished for this claim, so a failed pull
-    // at sign-in is retried.
+    // Pulls too when the last pull is no longer fresh, so reviews from other
+    // devices arrive while the page stays open (#614).
     private async syncCardProgress(): Promise<void> {
         const push = this.options.apiClient?.pushCardProgress;
         if (!push) return;
         const changes = this.options.apiClient?.getCardProgressChanges;
-        if (changes && !isCardProgressPulled()) {
+        if (changes && isCardProgressPullDue()) {
             await pullCardProgress({ push, changes });
         } else {
             await pushPendingCardProgress(push);
+        }
+    }
+
+    // The same with nothing to upload. It leaves the sync status alone: a
+    // background check isn't worth a spinner or an error.
+    private async pullWhenIdle(): Promise<void> {
+        const push = this.options.apiClient?.pushCardProgress;
+        const changes = this.options.apiClient?.getCardProgressChanges;
+        if (!push || !changes || !isCardProgressPullDue()) return;
+        try {
+            await pullCardProgress({ push, changes });
+        } catch (error) {
+            console.warn('Failed to pull card progress:', error);
         }
     }
 
