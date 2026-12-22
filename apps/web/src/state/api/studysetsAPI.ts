@@ -21,6 +21,7 @@ import {
 } from 'shared/utilities/mergeStudyset';
 import {
     BaseResponseSchema,
+    SaveNoteResponseSchema,
     GetAllStudysetsResponseSchema,
     GetStudysetResponseSchema,
     GetPublicStudysetResponseSchema,
@@ -420,6 +421,8 @@ type SetSaves = {
     unsettled: number;
     /** The set as the last finished save left it. */
     latest?: Studyset;
+    /** Take the optimistic note edits out of the cached set, oldest first. */
+    undo: ((studyset: Studyset) => Studyset)[];
 };
 
 // Keyed by client so each test's QueryClient starts with no queued saves.
@@ -433,10 +436,34 @@ const setSavesFor = (client: QueryClient, studysetUUID: string): SetSaves => {
     }
     let saves = sets.get(studysetUUID);
     if (!saves) {
-        saves = { last: Promise.resolve(), unsettled: 0 };
+        saves = { last: Promise.resolve(), unsettled: 0, undo: [] };
         sets.set(studysetUUID, saves);
     }
     return saves;
+};
+
+type SaveResult = { studyset?: unknown } | undefined;
+
+// Whole-cards payloads are built from the cached set, so a set's saves must
+// reach the server one at a time, in the order they were made (#222). Notes
+// live on their cards, so their saves queue here too (#611). Call it from a
+// mutationFn whose onMutate is synchronous, so it runs in mutate() order.
+const queueSave = <T extends SaveResult>(
+    queryClient: QueryClient,
+    studysetUUID: UUID,
+    send: (latest: Studyset | undefined) => Promise<T>
+): Promise<T> => {
+    const saves = setSavesFor(queryClient, studysetUUID);
+    const request = saves.last
+        .catch(() => undefined)
+        .then(async () => {
+            const data = await send(saves.latest);
+            const saved = data?.studyset;
+            if (isCompleteStudyset(saved)) saves.latest = saved;
+            return data;
+        });
+    saves.last = request;
+    return request;
 };
 
 const CONTENT_FIELDS = [
@@ -589,6 +616,58 @@ const putSavedStudyset = (queryClient: QueryClient, studyset: Studyset) => {
     );
 };
 
+// Call once per queued save, from its onSettled. A refetch while another save
+// of this set is unsettled would load cards without that save's change, and
+// the next click would build on them (#222). The last save writes its response
+// (or refetches) for all of them, and a failed save's refetch puts the
+// server's cards back.
+const settleSave = (
+    queryClient: QueryClient,
+    studysetUUID: UUID,
+    data: SaveResult,
+    error: unknown,
+    refetchOnError = true
+) => {
+    const saves = setSavesFor(queryClient, studysetUUID);
+    saves.unsettled -= 1;
+    if (saves.unsettled > 0) return;
+    setSavesByClient.get(queryClient)?.delete(studysetUUID);
+    // Saves of a set run in order, so the last one's response already holds
+    // every earlier save. If it failed, the newest earlier response is what
+    // the server has, and the reload below may fail too.
+    const saved = error ? saves.latest : data?.studyset;
+    let complete = false;
+    if (isCompleteStudyset(saved) && saved.studysetUUID === studysetUUID) {
+        complete = true;
+        putSavedStudyset(queryClient, saved);
+    } else if (error && saves.undo.length > 0) {
+        // As far as this client knows, nothing was saved.
+        queryClient.setQueryData<GetStudysetResponse>(
+            ['studysets', studysetUUID],
+            (old) =>
+                old?.studyset
+                    ? {
+                          ...old,
+                          studyset: saves.undo.reduceRight(
+                              (studyset, undo) => undo(studyset),
+                              old.studyset
+                          ),
+                      }
+                    : old
+        );
+    }
+    if (error ? !refetchOnError : complete) return;
+    queryClient.invalidateQueries({
+        queryKey: ['studysets', studysetUUID],
+    });
+    // The single-set key above never matches the library list, and exact
+    // keeps this from refetching every cached set.
+    queryClient.invalidateQueries({
+        queryKey: ['studysets'],
+        exact: true,
+    });
+};
+
 export const useUpdateStudyset = ({
     errorToast = 'errors.saveFailed',
     optimistic = true,
@@ -598,28 +677,10 @@ export const useUpdateStudyset = ({
     const { t } = useTranslation();
     const onPublicationChange = usePublicationMutationSuccess();
     return useMutation({
-        mutationFn: (update: UpdateStudysetRequest) => {
-            // Whole-cards payloads are built from the cached set, so a set's
-            // saves must reach the server one at a time, in the order they
-            // were made (#222). onMutate is synchronous, so this runs in
-            // mutate() order.
-            const saves = setSavesFor(queryClient, update.studysetUUID);
-            const request = saves.last
-                .catch(() => undefined)
-                .then(async () => {
-                    const data = await sendUpdate(
-                        update,
-                        saves.latest,
-                        askOnConflict
-                    );
-                    if (isCompleteStudyset(data?.studyset)) {
-                        saves.latest = data.studyset;
-                    }
-                    return data;
-                });
-            saves.last = request;
-            return request;
-        },
+        mutationFn: (update: UpdateStudysetRequest) =>
+            queueSave(queryClient, update.studysetUUID, (latest) =>
+                sendUpdate(update, latest, askOnConflict)
+            ),
         onMutate: ({ studysetUUID, updates, isMetadataUpdate }) => {
             setSavesFor(queryClient, studysetUUID).unsettled += 1;
             if (
@@ -676,40 +737,11 @@ export const useUpdateStudyset = ({
                 toastId: `updateStudyset:${errorToast}`,
             });
         },
-        // A refetch while another save of this set is unsettled would load
-        // cards without that save's change, and the next click would build
-        // on them (#222). The last save writes its response (or refetches)
-        // for all of them, and a failed save's refetch puts the server's
-        // cards back.
-        onSettled: (data, error, { studysetUUID }) => {
-            const saves = setSavesFor(queryClient, studysetUUID);
-            saves.unsettled -= 1;
-            if (saves.unsettled > 0) return;
-            setSavesByClient.get(queryClient)?.delete(studysetUUID);
-            // Saves of a set run in order, so the last one's response already
-            // holds every earlier save.
-            const saved = data?.studyset;
-            if (
-                !error &&
-                isCompleteStudyset(saved) &&
-                saved.studysetUUID === studysetUUID
-            ) {
-                putSavedStudyset(queryClient, saved);
-                return;
-            }
-            // Nothing optimistic to undo, and a refetch would reload an
-            // editor's form over its unsaved edits.
-            if (error && !optimistic) return;
-            queryClient.invalidateQueries({
-                queryKey: ['studysets', studysetUUID],
-            });
-            // The single-set key above never matches the library list, and
-            // exact keeps this from refetching every cached set.
-            queryClient.invalidateQueries({
-                queryKey: ['studysets'],
-                exact: true,
-            });
-        },
+        onSettled: (data, error, { studysetUUID }) =>
+            // After a failed editor save there's nothing optimistic of its
+            // own to undo, and a refetch would reload the form over its
+            // unsaved edits.
+            settleSave(queryClient, studysetUUID, data, error, optimistic),
     });
 };
 
@@ -793,40 +825,64 @@ export const useUnpublishStudyset = () => {
     });
 };
 
-export const useCreateNote = () => {
+// With optimistic, the change shows at once. The drawer compares an edit with
+// the cached text to decide whether to send it, so the cache has to hold the
+// last text submitted.
+const useNoteMutation = <
+    TRequest extends { studysetUUID: UUID },
+    T extends SaveResult,
+>(
+    send: (request: TRequest) => Promise<T>,
+    optimistic?: (
+        studyset: Studyset,
+        request: TRequest
+    ) => { changed: Studyset; undo: (studyset: Studyset) => Studyset }
+) => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({ cardUUID, studysetUUID }: CreateNoteRequest) => {
-            const data = await fetchJson(
-                `${BASE_API_URL}/studysets/create-note`,
-                {
-                    ...(await getCommonPostRequestProps()),
-                    body: JSON.stringify({ cardUUID, studysetUUID }),
-                }
-            );
-            return validate({
-                schema: CreateNoteResponseSchema,
-                data,
-                type: 'response',
-                context: 'CreateNote',
+        mutationFn: (request: TRequest) =>
+            queueSave(queryClient, request.studysetUUID, () => send(request)),
+        onMutate: (request) => {
+            const { studysetUUID } = request;
+            const saves = setSavesFor(queryClient, studysetUUID);
+            saves.unsettled += 1;
+            if (!optimistic) return;
+            const queryKey = ['studysets', studysetUUID];
+            const cached =
+                queryClient.getQueryData<GetStudysetResponse>(queryKey);
+            const studyset = cached?.studyset;
+            if (!cached || !isCompleteStudyset(studyset)) return;
+            const { changed, undo } = optimistic(studyset, request);
+            saves.undo.push(undo);
+            // An in-flight refetch would land the old text over the write below.
+            void queryClient.cancelQueries({ queryKey, exact: true });
+            queryClient.setQueryData<GetStudysetResponse>(queryKey, {
+                ...cached,
+                studyset: changed,
             });
         },
-        onSuccess: (_data, variables) => {
-            queryClient.invalidateQueries({
-                queryKey: ['studysets', variables.studysetUUID],
-            });
-        },
+        onSettled: (data, error, { studysetUUID }) =>
+            settleSave(queryClient, studysetUUID, data, error),
     });
 };
 
-export const useDeleteNote = () => {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: async ({
-            cardUUID,
-            noteUUID,
-            studysetUUID,
-        }: DeleteNoteRequest) => {
+export const useCreateNote = () =>
+    useNoteMutation(async ({ cardUUID, studysetUUID }: CreateNoteRequest) => {
+        const data = await fetchJson(`${BASE_API_URL}/studysets/create-note`, {
+            ...(await getCommonPostRequestProps()),
+            body: JSON.stringify({ cardUUID, studysetUUID }),
+        });
+        return validate({
+            schema: CreateNoteResponseSchema,
+            data,
+            type: 'response',
+            context: 'CreateNote',
+        });
+    });
+
+export const useDeleteNote = () =>
+    useNoteMutation(
+        async ({ cardUUID, noteUUID, studysetUUID }: DeleteNoteRequest) => {
             const data = await fetchJson(
                 `${BASE_API_URL}/studysets/delete-note`,
                 {
@@ -835,29 +891,57 @@ export const useDeleteNote = () => {
                 }
             );
             return validate({
-                schema: BaseResponseSchema,
+                schema: SaveNoteResponseSchema,
                 data,
                 type: 'response',
                 context: 'DeleteNote',
             });
-        },
-        onSuccess: (_data, variables) => {
-            queryClient.invalidateQueries({
-                queryKey: ['studysets', variables.studysetUUID],
-            });
-        },
+        }
+    );
+
+const mapNoteText = (
+    studyset: Studyset,
+    { cardUUID, noteUUID }: EditNoteRequest,
+    change: (text: string) => string
+): Studyset => ({
+    ...studyset,
+    cards: studyset.cards.map((card) =>
+        card.cardUUID === cardUUID
+            ? {
+                  ...card,
+                  notes: card.notes.map((note) =>
+                      note.noteUUID === noteUUID
+                          ? { ...note, text: change(note.text) }
+                          : note
+                  ),
+              }
+            : card
+    ),
+});
+
+const editNoteText = (studyset: Studyset, request: EditNoteRequest) => {
+    const { text } = request;
+    let before = text;
+    const changed = mapNoteText(studyset, request, (old) => {
+        before = old;
+        return text;
     });
+    return {
+        changed,
+        // A set reloaded since the edit is the server's own copy. Old text
+        // under its revision would pass as current and overwrite the note.
+        undo: (current: Studyset) =>
+            current.revision === studyset.revision
+                ? mapNoteText(current, request, (now) =>
+                      now === text ? before : now
+                  )
+                : current,
+    };
 };
 
-export const useEditNote = () => {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: async ({
-            cardUUID,
-            noteUUID,
-            studysetUUID,
-            text,
-        }: EditNoteRequest) => {
+export const useEditNote = () =>
+    useNoteMutation(
+        async ({ cardUUID, noteUUID, studysetUUID, text }: EditNoteRequest) => {
             const data = await fetchJson(
                 `${BASE_API_URL}/studysets/edit-note`,
                 {
@@ -871,19 +955,14 @@ export const useEditNote = () => {
                 }
             );
             return validate({
-                schema: BaseResponseSchema,
+                schema: SaveNoteResponseSchema,
                 data,
                 type: 'response',
                 context: 'EditNote',
             });
         },
-        onSuccess: (_data, variables) => {
-            queryClient.invalidateQueries({
-                queryKey: ['studysets', variables.studysetUUID],
-            });
-        },
-    });
-};
+        editNoteText
+    );
 
 export const useCreateLabel = () => {
     const queryClient = useQueryClient();
