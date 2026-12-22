@@ -12,6 +12,7 @@ import type { Db } from '../db';
 import {
     classroomAssignment,
     classroomMember,
+    classroomStudyset,
     studyAttempt,
     studyset,
     studySession,
@@ -472,11 +473,25 @@ export function recordAnswers(
                         assignmentId: studySession.assignmentId,
                         studysetUUID: studySession.studysetUUID,
                         classId: classroomAssignment.classroomId,
+                        sharedSet: classroomStudyset.studysetUUID,
                     })
                     .from(studySession)
                     .leftJoin(
                         classroomAssignment,
                         eq(classroomAssignment.id, studySession.assignmentId)
+                    )
+                    .leftJoin(
+                        classroomStudyset,
+                        and(
+                            eq(
+                                classroomStudyset.classroomId,
+                                classroomAssignment.classroomId
+                            ),
+                            eq(
+                                classroomStudyset.studysetUUID,
+                                classroomAssignment.studysetUUID
+                            )
+                        )
                     )
                     .where(eq(studySession.id, a.sessionId))
                     .get();
@@ -502,7 +517,12 @@ export function recordAnswers(
                     reject(into, a.id, 'too_many');
                     continue;
                 }
-                const term = termsOf(owner.studysetUUID).get(a.cardUUID);
+                // Once the class loses the set, its later edits aren't the
+                // class's to see: keep the term the student studied.
+                const term =
+                    owner.sharedSet === null
+                        ? undefined
+                        : termsOf(owner.studysetUUID).get(a.cardUUID);
                 const prompt = truncateText(
                     term || normalizeText(a.prompt),
                     ATTEMPT_PROMPT_MAX
@@ -647,10 +667,22 @@ export function assignmentProgress(
                       .where(eq(studyset.studysetUUID, assignment.studysetUUID))
                       .get()?.cards
               );
+    // Edits made after the class lost the set aren't the class's to see.
+    const shared =
+        db
+            .select({ id: classroomStudyset.studysetUUID })
+            .from(classroomStudyset)
+            .where(
+                and(
+                    eq(classroomStudyset.classroomId, classId),
+                    eq(classroomStudyset.studysetUUID, assignment.studysetUUID)
+                )
+            )
+            .get() !== undefined;
     const missedCards = ranked.map((stats): MissedCardView => {
         const term = terms.get(stats.cardUUID);
         // Not truthiness: an image-only card in the set has an empty term.
-        if (term !== undefined) {
+        if (shared && term !== undefined) {
             return {
                 ...stats,
                 prompt: truncateText(term, ATTEMPT_PROMPT_MAX),
@@ -674,7 +706,11 @@ export function assignmentProgress(
             .orderBy(desc(studyAttempt.answeredAt), desc(studyAttempt.id))
             .limit(1)
             .get();
-        return { ...stats, prompt: latest?.prompt ?? '', deleted: true };
+        return {
+            ...stats,
+            prompt: latest?.prompt ?? '',
+            deleted: shared && term === undefined,
+        };
     });
 
     return {

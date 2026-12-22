@@ -11,6 +11,7 @@ import {
     INITIAL_CONFIRM_DIALOG_PROPS,
 } from 'shared/constants';
 import {
+    assignedStudysetsIn,
     useDeleteStudyset,
     useDuplicateStudyset,
     useBatchDeleteStudysets,
@@ -29,6 +30,9 @@ import { useNavigate } from 'react-router-dom';
 import StandardDialogTitle from 'components/StandardDialogTitle/StandardDialogTitle';
 import { useTranslation } from 'react-i18next';
 
+const classNames = ({ classes }: { classes: { name: string }[] }) =>
+    classes.map(({ name }) => name).join(', ');
+
 type Props = {};
 const ConfirmDialog = (props: Props) => {
     const { t } = useTranslation();
@@ -44,7 +48,14 @@ const ConfirmDialog = (props: Props) => {
     } = useCustomMutation({
         mutation: useDeleteStudyset,
         successMessage: 'Successfully deleted study set',
-        errorMessage: 'Error deleting study set',
+        errorMessage: (error) => {
+            const set = assignedStudysetsIn(error)?.[0];
+            if (!set) return 'Error deleting study set';
+            return t('classes.deleteBlocked.single', {
+                title: set.title,
+                classes: classNames(set),
+            });
+        },
     });
 
     const {
@@ -55,7 +66,15 @@ const ConfirmDialog = (props: Props) => {
     } = useCustomMutation({
         mutation: useBatchDeleteStudysets,
         successMessage: 'Successfully deleted study sets',
-        errorMessage: 'Error deleting study sets',
+        errorMessage: (error) => {
+            const sets = assignedStudysetsIn(error);
+            if (!sets) return 'Error deleting study sets';
+            return t('classes.deleteBlocked.multiple', {
+                titles: sets
+                    .map((set) => `${set.title} (${classNames(set)})`)
+                    .join(', '),
+            });
+        },
     });
 
     const {
