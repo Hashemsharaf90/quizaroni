@@ -329,7 +329,14 @@
             "viewToggle": "ホーム表示",
             "tableView": "テーブル表示",
             "gridView": "グリッド表示",
-            "htmlView": "HTMLテーブル表示"
+            "htmlView": "HTMLテーブル表示",
+            "folderView": "フォルダー表示"
+        },
+        "folders": {
+            "title": "フォルダー",
+            "all": "すべてのフォルダー",
+            "unlabeled": "ラベルなし",
+            "empty": "このフォルダーに学習セットはありません"
         },
         "saveTablePreferences": "テーブル表示設定を保存",
         "saveColumnsAndDensity": "表示列と行の間隔を保存",
@@ -1003,6 +1010,6 @@
         "createdOn": "作成日: {{date}}",
         "labelCount_other": "{{count}}個のラベル",
         "setCount_other": "{{count}}個の学習セット",
-        "replaceWarning": "{{sets}}に{{labels}}を設定し、既存のラベルを置き換えます。"
+        "addNotice": "{{sets}}に{{labels}}を追加します。既存のラベルはそのまま残ります。"
     }
 }

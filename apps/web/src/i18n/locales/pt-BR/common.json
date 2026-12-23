@@ -329,7 +329,14 @@
             "viewToggle": "Visualização inicial",
             "tableView": "Visualização em Tabela",
             "gridView": "Visualização em Grade",
-            "htmlView": "Visualização em Tabela HTML"
+            "htmlView": "Visualização em Tabela HTML",
+            "folderView": "Visualização em Pastas"
+        },
+        "folders": {
+            "title": "Pastas",
+            "all": "Todas as pastas",
+            "unlabeled": "Sem etiqueta",
+            "empty": "Nenhum conjunto de estudo nesta pasta"
         },
         "saveTablePreferences": "Salvar Preferências da Tabela",
         "saveColumnsAndDensity": "Salvar colunas visíveis e densidade",
@@ -1045,6 +1052,6 @@
         "labelCount_other": "{{count}} etiquetas",
         "setCount_one": "{{count}} conjunto",
         "setCount_other": "{{count}} conjuntos",
-        "replaceWarning": "Isso vai atribuir {{labels}} a {{sets}}, substituindo as etiquetas existentes."
+        "addNotice": "Isso vai adicionar {{labels}} a {{sets}}. As etiquetas existentes são mantidas."
     }
 }

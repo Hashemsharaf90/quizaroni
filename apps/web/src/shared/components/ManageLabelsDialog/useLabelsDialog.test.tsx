@@ -60,6 +60,54 @@ beforeEach(() => {
     useGlobalStore.getState().setLabelsDialogProps({ open: true });
 });
 
+describe('useLabelsDialog assign', () => {
+    it('adds to the labels the sets already have', () => {
+        const { result } = renderHook(() => useLabelsDialog());
+
+        act(() => {
+            result.current.setSelectedStudysetUUIDs(['s1']);
+            result.current.setAssignLabels(['Unused']);
+        });
+        act(() => result.current.handleAssignLabel());
+
+        expect(mutations.assign).toHaveBeenCalledExactlyOnceWith({
+            studysetUpdates: [['s1', ['Unused']]],
+            mode: 'add',
+        });
+    });
+});
+
+describe('useLabelsDialog label limit', () => {
+    const assign = (count: number) => {
+        const { result } = renderHook(() => useLabelsDialog());
+        act(() => {
+            result.current.setSelectedStudysetUUIDs(['s1']);
+            result.current.setAssignLabels([
+                'Old',
+                ...Array.from({ length: count }, (_, i) => `L${i}`),
+            ]);
+        });
+        act(() => result.current.handleAssignLabel());
+    };
+
+    it('counts the labels a set already has, once each', () => {
+        assign(9);
+        expect(toastMock.warning).not.toHaveBeenCalled();
+    });
+
+    it('warns when a set ends up with more than 10', () => {
+        const { result } = renderHook(() => useLabelsDialog());
+        act(() => {
+            result.current.setSelectedStudysetUUIDs(['s1']);
+            result.current.setAssignLabels(
+                Array.from({ length: 10 }, (_, i) => `L${i}`)
+            );
+        });
+        act(() => result.current.handleAssignLabel());
+        expect(toastMock.warning).toHaveBeenCalledOnce();
+    });
+});
+
 describe('useLabelsDialog rename', () => {
     it('renames an in-use label once the preview is confirmed', () => {
         const { result } = renderHook(() => useLabelsDialog());
