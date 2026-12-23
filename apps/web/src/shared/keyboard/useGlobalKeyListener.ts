@@ -1,11 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { useShortcutRegistry } from './ShortcutRegistry';
-import { isTypingTarget, hasModifier } from './guards';
+import {
+    hasModifier,
+    isInsideModal,
+    isTypingTarget,
+    pressesFocusedControl,
+} from './guards';
 
 const SEQUENCE_TIMEOUT_MS = 800;
 
 export function useGlobalKeyListener(): void {
     const reg = useShortcutRegistry();
+    // A click leaves focus on a button too, but whoever clicked Previous and
+    // then hits Space means the page's shortcut. Only Tab hands Enter and Space
+    // to the focused control. (:focus-visible can't tell: Chromium matches it
+    // after a mouse user's next key press.)
+    const clickedLastRef = useRef(false);
     const pendingRef = useRef<string | null>(null);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -19,9 +29,15 @@ export function useGlobalKeyListener(): void {
         };
 
         const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Tab') clickedLastRef.current = false;
             if (hasModifier(e)) return;
+            if (!clickedLastRef.current && pressesFocusedControl(e)) return;
             const typing = isTypingTarget(e);
-            const active = reg.getActive();
+            // The page behind an open dialog or menu mustn't react to keys.
+            const inModal = isInsideModal(e);
+            const active = reg
+                .getActive()
+                .filter((s) => !inModal || s.scope === 'global');
 
             // Resolve combo, consuming any pending prefix.
             let combo = e.key;
@@ -58,9 +74,16 @@ export function useGlobalKeyListener(): void {
             }
         };
 
+        const onPointerDown = () => {
+            clickedLastRef.current = true;
+        };
+
         window.addEventListener('keydown', onKey);
+        // Capture: a handler on the page may stop the event.
+        window.addEventListener('pointerdown', onPointerDown, true);
         return () => {
             window.removeEventListener('keydown', onKey);
+            window.removeEventListener('pointerdown', onPointerDown, true);
             clearPending();
         };
     }, [reg]);
