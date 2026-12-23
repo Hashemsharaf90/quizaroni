@@ -145,24 +145,25 @@ describe('search', () => {
 
 describe('busy answers', () => {
     test('tries again, and does not cache the failure', async () => {
-        const upstream = fakeCommons(busyReply, busyReply, () =>
-            pagesReply([commonsPage()])
+        const upstream = fakeCommons(
+            ...Array.from({ length: 5 }, () => busyReply),
+            () => pagesReply([commonsPage()])
         );
         const { commons, slept } = setup(upstream.fetch);
         const page = await commons.search('x', undefined, T);
         expect(page.images).toHaveLength(1);
-        expect(slept).toEqual([300, 900]);
+        expect(slept).toEqual([300, 600, 900, 1200, 1500]);
     });
 
-    test('gives up after three tries, and the next search starts over', async () => {
+    test('gives up after six tries, and the next search starts over', async () => {
         const upstream = fakeCommons(busyReply);
         const { commons } = setup(upstream.fetch);
         expect(
             await failureOf(commons.search('x', undefined, T))
         ).toBeInstanceOf(CommonsBusyError);
-        expect(upstream.calls).toHaveLength(3);
-        await failureOf(commons.search('x', undefined, T));
         expect(upstream.calls).toHaveLength(6);
+        await failureOf(commons.search('x', undefined, T));
+        expect(upstream.calls).toHaveLength(12);
     });
 
     test('Retry-After pauses every request until it has passed', async () => {
@@ -184,6 +185,29 @@ describe('busy answers', () => {
         clock.now += 20_000;
         await commons.search('b', undefined, T);
         expect(upstream.calls).toHaveLength(2);
+    });
+
+    test('a rate limit pauses every request instead of trying again', async () => {
+        for (const reply of [
+            () => new Response(null, { status: 429 }),
+            () => Response.json({ error: { code: 'ratelimited' } }),
+        ]) {
+            const upstream = fakeCommons(reply);
+            const { commons } = setup(upstream.fetch);
+            await failureOf(commons.search('a', undefined, T));
+            await failureOf(commons.search('b', undefined, T));
+            expect(upstream.calls).toHaveLength(1);
+        }
+    });
+
+    test('says busy when time runs out between tries', async () => {
+        const commons = new Commons({
+            version: '1',
+            fetch: fakeCommons(busyReply).fetch,
+        });
+        expect(
+            await failureOf(commons.search('x', undefined, 50))
+        ).toBeInstanceOf(CommonsBusyError);
     });
 
     test('other failures are not retried', async () => {
@@ -216,6 +240,16 @@ describe('limits', () => {
         clock.now += 60_000;
         await commons.lookup(PAGE_ID, signal());
         expect(upstream.calls).toHaveLength(181);
+    });
+
+    test('keeps a third of the budget for first tries', async () => {
+        const upstream = fakeCommons(busyReply);
+        const { commons } = setup(upstream.fetch);
+        for (let i = 0; i < 30; i++) {
+            await failureOf(commons.lookup(PAGE_ID, signal()));
+        }
+        // 20 lookups used six tries each, the other 10 only one.
+        expect(upstream.calls).toHaveLength(130);
     });
 
     test('runs three at once and refuses beyond the queue', async () => {
