@@ -79,7 +79,10 @@ vi.mock('components/NamedColorsDialog/NamedColorsDialog', () => ({
 }));
 const captured = vi.hoisted(() => ({
     header: undefined as
-        | { onTitleChange: (e: { target: { value: string } }) => void }
+        | {
+              onTitleChange: (e: { target: { value: string } }) => void;
+              showSaveDisabledReason: boolean;
+          }
         | undefined,
     setShowImportModal: undefined as ((open: boolean) => void) | undefined,
     setCards: undefined as ((cards: unknown[]) => void) | undefined,
@@ -165,12 +168,12 @@ vi.mock('./NewCardInput/NewCardHeader', async (importOriginal) => {
     return { default: Counted };
 });
 
-const renderCreateSet = () =>
-    render(
-        <ThemeProvider theme={muiTheme}>
-            <CreateSet />
-        </ThemeProvider>
-    );
+const withTheme = () => (
+    <ThemeProvider theme={muiTheme}>
+        <CreateSet />
+    </ThemeProvider>
+);
+const renderCreateSet = () => render(withTheme());
 
 const terms = () =>
     screen
@@ -414,6 +417,40 @@ describe('CreateSet save', () => {
             state: { saved: true },
         });
         expect(toast.success).not.toHaveBeenCalled();
+    });
+});
+
+describe('CreateSet save disabled reason (#406)', () => {
+    const loaded = studysetResult.data;
+    afterEach(() => {
+        studysetResult.data = loaded;
+        studysetResult.isSuccess = true;
+        router.params = { id: 'set-1' };
+    });
+
+    const reasonShown = () => captured.header!.showSaveDisabledReason;
+
+    it('waits for the set to load, then follows the title', () => {
+        studysetResult.data = undefined;
+        studysetResult.isSuccess = false;
+        const { rerender } = renderCreateSet();
+        expect(reasonShown()).toBe(false);
+
+        studysetResult.data = loaded;
+        studysetResult.isSuccess = true;
+        rerender(withTheme());
+        expect(reasonShown()).toBe(false);
+
+        act(() => captured.header!.onTitleChange({ target: { value: '' } }));
+        expect(reasonShown()).toBe(true);
+    });
+
+    it('shows at once at /create', () => {
+        router.params = {};
+        studysetResult.data = undefined;
+        studysetResult.isSuccess = false;
+        renderCreateSet();
+        expect(reasonShown()).toBe(true);
     });
 });
 

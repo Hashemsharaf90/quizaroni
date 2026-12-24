@@ -105,6 +105,7 @@
         "typeDefinitionBelow": "Tippe unten die Definition ein:",
         "typeTermBelow": "Tippe unten den Begriff ein:",
         "answerPlaceholder": "Deine Antwort eingeben...",
+        "answerLabel": "Deine Antwort",
         "useHint": "Hinweis nutzen ({{remaining}} übrig)",
         "hintPenaltySuffix": "({{points}} Pkt.)",
         "hint1FirstLetter": "Hinweis 1: Erster Buchstabe ist \"{{letter}}\"",

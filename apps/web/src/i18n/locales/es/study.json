@@ -132,6 +132,7 @@
         "typeDefinitionBelow": "Escribe la definición abajo:",
         "typeTermBelow": "Escribe el término abajo:",
         "answerPlaceholder": "Escribe tu respuesta...",
+        "answerLabel": "Tu respuesta",
         "useHint": "Usar pista ({{remaining}} restantes)",
         "hintPenaltySuffix": "({{points}} pts)",
         "hint1FirstLetter": "Pista 1: La primera letra es \"{{letter}}\"",

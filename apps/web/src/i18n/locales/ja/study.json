@@ -100,6 +100,7 @@
         "typeDefinitionBelow": "下に定義を入力してください:",
         "typeTermBelow": "下に用語を入力してください:",
         "answerPlaceholder": "答えを入力...",
+        "answerLabel": "あなたの答え",
         "useHint": "ヒントを使う（残り{{remaining}}回）",
         "hintPenaltySuffix": "({{points}} pt)",
         "hint1FirstLetter": "ヒント1: 最初の文字は「{{letter}}」です",

@@ -105,6 +105,7 @@
         "typeDefinitionBelow": "Tapez la définition ci-dessous :",
         "typeTermBelow": "Tapez le terme ci-dessous :",
         "answerPlaceholder": "Saisissez votre réponse...",
+        "answerLabel": "Votre réponse",
         "useHint": "Utiliser un indice ({{remaining}} restant(s))",
         "hintPenaltySuffix": "({{points}} pts)",
         "hint1FirstLetter": "Indice 1 : La première lettre est « {{letter}} »",

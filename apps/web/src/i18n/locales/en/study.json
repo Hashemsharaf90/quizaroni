@@ -132,6 +132,7 @@
         "typeDefinitionBelow": "Type the definition below:",
         "typeTermBelow": "Type the term below:",
         "answerPlaceholder": "Enter your answer...",
+        "answerLabel": "Your answer",
         "useHint": "Use Hint ({{remaining}} remaining)",
         "hintPenaltySuffix": "({{points}} pts)",
         "hint1FirstLetter": "Hint 1: First letter is \"{{letter}}\"",

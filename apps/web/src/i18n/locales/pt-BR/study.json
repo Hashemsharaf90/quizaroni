@@ -105,6 +105,7 @@
         "typeDefinitionBelow": "Digite a definição abaixo:",
         "typeTermBelow": "Digite o termo abaixo:",
         "answerPlaceholder": "Digite sua resposta...",
+        "answerLabel": "Sua resposta",
         "useHint": "Usar Dica ({{remaining}} restantes)",
         "hintPenaltySuffix": "({{points}} pts)",
         "hint1FirstLetter": "Dica 1: A primeira letra é \"{{letter}}\"",

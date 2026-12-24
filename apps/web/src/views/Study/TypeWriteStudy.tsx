@@ -412,6 +412,11 @@ const TypeWriteStudy = ({
                             {/* Answer Input */}
                             <TextField
                                 fullWidth
+                                inputProps={{
+                                    'aria-label': t(
+                                        'typeWriteStudy.answerLabel'
+                                    ),
+                                }}
                                 multiline
                                 rows={4}
                                 value={userAnswer}

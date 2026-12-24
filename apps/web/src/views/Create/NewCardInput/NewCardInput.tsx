@@ -389,6 +389,11 @@ const NewCardInput = ({
                         </SimpleFlexContainer>
                         <NewCardInputField
                             variant="standard"
+                            inputProps={{
+                                'aria-label': t('create.termLabel', {
+                                    number: index + 1,
+                                }),
+                            }}
                             placeholder={t('create.enterTerm')}
                             onChange={(e) =>
                                 updateCardValue(index, 'term', e.target.value)
@@ -459,6 +464,11 @@ const NewCardInput = ({
                         </SimpleFlexContainer>
                         <NewCardInputField
                             variant="standard"
+                            inputProps={{
+                                'aria-label': t('create.definitionLabel', {
+                                    number: index + 1,
+                                }),
+                            }}
                             placeholder={t('create.enterDefinition')}
                             onChange={(e) =>
                                 updateCardValue(

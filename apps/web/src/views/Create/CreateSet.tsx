@@ -177,9 +177,7 @@ const CreateSet = (props: Props) => {
     // the set was changed elsewhere since (#610).
     const baseRef = useRef(selectedStudyset);
 
-    useBrowserTitle(
-        t(studysetUUID ? 'pageTitles.edit' : 'pageTitles.create')
-    );
+    useBrowserTitle(t(studysetUUID ? 'pageTitles.edit' : 'pageTitles.create'));
 
     /* #region Drag and Drop */
     const sensors = useSensors(
@@ -524,6 +522,10 @@ const CreateSet = (props: Props) => {
         });
     };
 
+    // While a set loads, the title is only empty because the form isn't filled.
+    const showSaveDisabledReason =
+        mainButtonDisabled && filledFor.current === studysetUUID;
+
     const headerProps = {
         advancedSectionProps: {
             onBlankInputsSubmit,
@@ -539,6 +541,7 @@ const CreateSet = (props: Props) => {
         onTitleChange,
         title,
         mainButtonDisabled,
+        showSaveDisabledReason,
     };
 
     return (
@@ -581,6 +584,11 @@ const CreateSet = (props: Props) => {
                     onClick={saveChanges}
                     size="large"
                     disabled={mainButtonDisabled}
+                    aria-describedby={
+                        showSaveDisabledReason
+                            ? 'create-save-disabled-reason'
+                            : undefined
+                    }
                     startIcon={<Create />}
                     sx={{
                         display: 'flex',

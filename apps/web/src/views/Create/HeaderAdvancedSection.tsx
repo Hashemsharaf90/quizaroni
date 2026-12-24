@@ -105,6 +105,7 @@ const HeaderAdvancedSection = ({
                         }}
                     >
                         <Typography
+                            id="create-blank-cards-label"
                             variant="body2"
                             color="text.secondary"
                             sx={{ textAlign: 'left' }}
@@ -128,6 +129,8 @@ const HeaderAdvancedSection = ({
                                 inputProps={{
                                     min: 0,
                                     max: 100,
+                                    'aria-labelledby':
+                                        'create-blank-cards-label',
                                     style: {
                                         width: '3rem',
                                         textAlign: 'center',
