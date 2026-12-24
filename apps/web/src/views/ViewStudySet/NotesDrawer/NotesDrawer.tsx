@@ -36,7 +36,7 @@ import {
 } from "styles/AppStyles";
 import CloseDialogButton from "components/StandardDialogTitle/StandardDialogTitle";
 import useCustomMutation from "hooks/useCustomMutation";
-import { Card, OpenCardNotes, Studyset, UUID } from "shared/types";
+import { OpenCardNotes, Studyset, UUID } from "shared/types";
 import { useMemo, useState } from "react";
 import {
   useCreateNote,
@@ -129,7 +129,7 @@ const NotesDrawer = (props: Props) => {
   const sortedCards = useMemo(() => {
     if (!selectedStudyset?.cards) return [];
 
-    return selectedStudyset.cards.map((card) => {
+    return selectedStudyset.cards.map((card, index) => {
       const sortedNotes = [...card.notes];
 
       if (notesSortBy === "alphabetical") {
@@ -147,7 +147,7 @@ const NotesDrawer = (props: Props) => {
       }
       // cardOrder doesn't need sorting (preserves original order)
 
-      return { ...card, notes: sortedNotes };
+      return { ...card, notes: sortedNotes, cardNumber: index + 1 };
     });
   }, [selectedStudyset, notesSortBy, notesSortDirection]);
 
@@ -372,7 +372,7 @@ const NotesDrawer = (props: Props) => {
 
       {filteredCards && filteredCards.length > 0 ? (
         <Box sx={{ pl: "0.5rem", pr: "1.5rem", pb: "1rem" }}>
-          {filteredCards.map((card: Card, index: number) => {
+          {filteredCards.map((card) => {
             const { cardUUID, term, definition, notes = [] } = card;
             const noteCount = notes.length;
 
@@ -399,7 +399,7 @@ const NotesDrawer = (props: Props) => {
               >
                 <AccordionSummary
                   expandIcon={<ExpandMoreIcon />}
-                  aria-controls={`Card ${index + 1} content`}
+                  aria-controls={`Card ${card.cardNumber} content`}
                   sx={{
                     minHeight: "4rem !important",
                     "& .MuiAccordionSummary-content": {
@@ -430,7 +430,7 @@ const NotesDrawer = (props: Props) => {
                       }}
                     >
                       {t("notesDrawer.card", {
-                        index: index + 1,
+                        index: card.cardNumber,
                       })}
                     </BoldTypography>
                     {noteCount > 0 && (

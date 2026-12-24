@@ -8,7 +8,8 @@ import { settleOfflineSetWrites, useGetStudyset } from 'state/api/studysetsAPI';
 import NotesDrawer from './NotesDrawer';
 
 vi.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (k: string) => k }),
+    useTranslation: () => ({ t: (k: string, values?: { index?: number }) =>
+        k === 'notesDrawer.card' ? `Card ${values?.index}` : k }),
 }));
 const muiTheme = createTheme();
 vi.mock('theme/useTheme', () => ({ useTheme: () => ({ muiTheme }) }));
@@ -82,6 +83,32 @@ const renderWith = (ui: React.ReactNode) =>
 afterEach(async () => {
     await settleOfflineSetWrites();
     vi.unstubAllGlobals();
+});
+
+it('keeps the original card number when searching and clearing notes', async () => {
+    const cards = [
+        ...studyset.cards,
+        {
+            ...studyset.cards[0]!,
+            cardUUID: 'cccccccc-cccc-4ccc-8ccc-000000000002',
+            term: 'nucleus',
+            notes: [note(5, 'contains DNA')],
+        },
+    ];
+    vi.stubGlobal('fetch', async () =>
+        Response.json({ message: 'ok', studyset: { ...studyset, cards } })
+    );
+    renderWith(<LoadedDrawer />);
+    await screen.findByText('Card 2');
+    const search = screen.getByPlaceholderText('notesDrawer.searchPlaceholder');
+    fireEvent.change(search, { target: { value: 'DNA' } });
+    expect(screen.queryByText('cell')).toBeNull();
+    expect(screen.getByText('nucleus')).toBeTruthy();
+    expect(screen.getByText('Card 2')).toBeTruthy();
+
+    fireEvent.change(search, { target: { value: '' } });
+    expect(screen.getByText('Card 1')).toBeTruthy();
+    expect(screen.getByText('Card 2')).toBeTruthy();
 });
 
 describe('NotesDrawer date sort', () => {
